@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>浏览器里的合同检查工具为什么标出了第 10 行？ | Blake</title><meta name="description" content="我用一份虚构的短视频制作合同做了测试。合同总价 30,000 元，第 10 行写着“甲方收到最终客户的款项后，再向乙方支付尾款。”我想知道工具能不能把提示定位到这一句。"><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><link rel="canonical" href="https://a279679426.github.io/guide-opc-contract-check.html"><link rel="alternate" hreflang="zh-CN" href="https://a279679426.github.io/guide-opc-contract-check.html"><link rel="alternate" hreflang="en" href="https://a279679426.github.io/en/guide-opc-contract-check.html"></head>
+<body><header><div class="wrap"><a class="brand" href="index.html"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 2h17a7 7 0 010 14H2ZM2 18h21a6 6 0 010 12H2Z" fill="currentColor"/><path d="M10 8h7v3h-7zm0 14h10v3H10z" fill="white"/></svg>Blake</a><nav><a href="index.html#projects">项目</a><a href="guides.html">教程</a><a href="index.html#contact">合作</a><a hreflang="en" href="en/guide-opc-contract-check.html">English</a><a class="gh" href="https://github.com/a279679426">GitHub ↗</a></nav></div></header>
+<main class="wrap detail article"><a class="back" href="guides.html">‹ 实测与教程</a><article><div class="hint">Blake</div><h1>浏览器里的合同检查工具为什么标出了第 10 行？</h1>
+<p>我用一份虚构的短视频制作合同做了测试。合同总价 30,000 元，第 10 行写着“甲方收到最终客户的款项后，再向乙方支付尾款。”我想知道工具能不能把提示定位到这一句。</p><a href="opc-contract-check.png"><img class="screen" alt="签前看看 · OPC 合同检查" src="opc-contract-check.png"></a>
+<p>在 <a href="https://github.com/a279679426/opc-contract-check">签前看看</a> 的仓库根目录运行下面的命令。</p>
+<pre><code class="language-sh">npm ci
+npm run dev
+</code></pre>
+<p>打开 http://127.0.0.1:4329，点击「试一份示例合同」。打开付款提示，比较右侧原文高亮。开发者也可以直接调用<a href="https://github.com/a279679426/opc-contract-check/blob/main/src/review.js">本地规则</a>。</p>
+<pre><code class="language-sh">node --input-type=module -e &quot;import {sample,reviewContract} from './src/review.js'; console.log(reviewContract(sample).find(r=&gt;r.id==='third-party-payment').evidence)&quot;
+</code></pre>
+<p>这次命中的是 <code>third-party-payment</code>，证据包含上面的原句和行号 10。我又只删掉这句，保持其余内容不变，再运行同一条规则。第二次结果里，third-party-payment 这一项消失了。这个对照验证了这份样例中的定位行为，其他写法还要另测。</p>
+<p>示例规则可在本地运行。选择深度审查后会把文本发往外部模型服务。请用内置虚构示例试验，实际合同的专业判断应交给合适的专业人士。</p></article><aside><a href="opc-contract-check.html">项目详情</a>　<a href="https://github.com/a279679426/opc-contract-check">GitHub ↗</a></aside></main><footer class="wrap"><a href="index.html">Blake 的项目目录</a><a href="https://github.com/a279679426">github.com/a279679426 ↗</a></footer></body></html>

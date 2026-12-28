@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>如何自动收集 AI 热点，生成微信公众号文章草稿？ | Blake</title><meta name="description" content="我把做 AI 早报拆成了三步。先看文章排版，再接入新闻源和模型，最后把确认过的稿件送进草稿箱。这样，版面有问题时，不用重新采集一遍，也不用动公众号。"><link rel="stylesheet" href="style.css"><script defer src="ui.js"></script><link rel="canonical" href="https://a279679426.github.io/guide-ai-daily-digest.html"><link rel="alternate" hreflang="zh-CN" href="https://a279679426.github.io/guide-ai-daily-digest.html"><link rel="alternate" hreflang="en" href="https://a279679426.github.io/en/guide-ai-daily-digest.html"></head>
+<body><header><div class="wrap"><a class="brand" href="index.html"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 2h17a7 7 0 010 14H2ZM2 18h21a6 6 0 010 12H2Z" fill="currentColor"/><path d="M10 8h7v3h-7zm0 14h10v3H10z" fill="white"/></svg>Blake</a><nav><a href="index.html#projects">项目</a><a href="guides.html">教程</a><a href="index.html#contact">合作</a><a hreflang="en" href="en/guide-ai-daily-digest.html">English</a><a class="gh" href="https://github.com/a279679426">GitHub ↗</a></nav></div></header>
+<main class="wrap detail article"><a class="back" href="guides.html">‹ 实测与教程</a><article><div class="hint">Blake</div><h1>如何自动收集 AI 热点，生成微信公众号文章草稿？</h1>
+<p>我把做 AI 早报拆成了三步。先看文章排版，再接入新闻源和模型，最后把确认过的稿件送进草稿箱。这样，版面有问题时，不用重新采集一遍，也不用动公众号。</p><a href="ai-daily-digest.png"><img class="screen" alt="每日 AI 简报" src="ai-daily-digest.png"></a>
+<h2>先用两条虚构新闻试版</h2>
+<p>准备 Python 3.11，在独立环境里运行下面的命令。</p>
+<pre><code class="language-sh">git clone https://github.com/a279679426/ai-daily-digest.git
+cd ai-daily-digest
+python -m pip install -r requirements.txt
+python preview.py
+</code></pre>
+<p>打开 <code>preview/index.html</code>，点进 2025-01-06，查看 <code>preview/digests/2025-01-06.html</code>。我这次跑出的详情页里，“小型模型的本地评估”出现在 AI 技术栏目，“把会议记录整理成待办”出现在 AI 应用栏目。</p>
+<p>试着打开 <a href="https://github.com/a279679426/ai-daily-digest/blob/main/examples/sample.md">examples/sample.md</a>，只改第二条标题。再运行一次 <code>python preview.py</code>，刷新详情页。如果还是旧标题，先检查文件路径和打开的日期。</p>
+<h2>换成真实新闻源</h2>
+<p>把仓库的 <code>.env.example</code> 复制为本地 <code>.env</code>，设置模型服务地址和密钥。按 <a href="https://github.com/a279679426/ai-daily-digest/blob/main/scripts/config.json">配置文件</a> 填写可用的模型 ID、时区和来源。可以先从一个 RSS 源开始，逐步加上 Hacker News、V2EX。真实采集需要联网，模型可能计费。</p>
+<pre><code class="language-sh">python scripts/tech_digest.py --edition morning
+python scripts/generate_page.py
+python scripts/generate_html.py
+</code></pre>
+<p>我会在这一步对照原文检查三件事。消息有没有过期？两条报道是不是在讲同一个发布？模型有没有把计划中的功能写成已经上线？</p>
+<h2>何时会写入公众号？</h2>
+<p>前面的预览没有访问公众号。确认稿件、目标账号和接口权限后，在本地配置 <code>WECHAT_MP_APPID</code> 与 <code>WECHAT_MP_APPSECRET</code>。<a href="https://github.com/a279679426/ai-daily-digest/blob/main/scripts/publish_mp.py">投递脚本</a> 的草稿命令是 <code>python scripts/publish_mp.py --edition morning --mode draft</code>。这一步会向真实账号写入草稿，需要单独决定是否执行。</p>
+<p>这次只复现了离线排版。实时新闻质量、模型费用和账号投递要在自己的环境核对。第一次试用，建议保留 Markdown、详情页和草稿箱截图，逐层检查哪里发生了变化。</p>
+<p><a href="https://github.com/a279679426/ai-daily-digest">查看 AI Daily Digest 仓库和完整配置</a></p></article><aside><a href="ai-daily-digest.html">项目详情</a>　<a href="https://github.com/a279679426/ai-daily-digest">GitHub ↗</a></aside></main><footer class="wrap"><a href="index.html">Blake 的项目目录</a><a href="https://github.com/a279679426">github.com/a279679426 ↗</a></footer></body></html>

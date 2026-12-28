@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>How do I turn RSS feeds into a Chinese AI newsletter and a WeChat draft? AI Daily Digest | Blake</title><meta name="description" content="Preview the layout with preview.py. For live feeds, configure the sources and model, run tech_digest.py, review the Markdown and build the pages. Sending a WeChat draft is a separate step."><link rel="stylesheet" href="../style.css"><script defer src="../ui.js"></script><link rel="canonical" href="https://a279679426.github.io/en/ai-daily-digest.html"><link rel="alternate" hreflang="zh-CN" href="https://a279679426.github.io/ai-daily-digest.html"><link rel="alternate" hreflang="en" href="https://a279679426.github.io/en/ai-daily-digest.html"></head>
+<body><header><div class="wrap"><a class="brand" href="index.html"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 2h17a7 7 0 010 14H2ZM2 18h21a6 6 0 010 12H2Z" fill="currentColor"/><path d="M10 8h7v3h-7zm0 14h10v3H10z" fill="white"/></svg>Blake</a><nav><a href="index.html#projects">Projects</a><a href="guides.html">Guides</a><a href="index.html#contact">Contact</a><a hreflang="zh-CN" href="../ai-daily-digest.html">中文</a><a class="gh" href="https://github.com/a279679426">GitHub ↗</a></nav></div></header>
+<main class="detail wrap"><a class="back" href="index.html#projects">‹ All projects</a><div class="hint">AI Daily Digest</div><h1>How do I turn RSS feeds into a Chinese AI newsletter and a WeChat draft?</h1><p class="lead">Preview the layout with preview.py. For live feeds, configure the sources and model, run tech_digest.py, review the Markdown and build the pages. Sending a WeChat draft is a separate step.</p><div class="actions"><a class="primary" href="https://github.com/a279679426/ai-daily-digest/blob/main/README.en.md">Read on GitHub ↗</a><a href="https://github.com/a279679426/ai-daily-digest/tree/d076dbe6ca070d3d5596b2cfd56f9dcf434f8de6">View snapshot</a><a href="guide-ai-daily-digest.html">Read the guide</a></div>
+  <h2>What was checked</h2><p>Python 3.11 produced an archive and two stories in separate sections from fictional Markdown. No WeChat draft was sent.</p><section class="example" id="demo"><h2>Two fictional stories, rendered in Chinese</h2><details><summary>Show Markdown input</summary><pre># 每日 AI 简报 · 离线演示
+
+&gt; **今日主线**：演示如何从一份 Markdown 生成可浏览的日报。
+
+## AI 技术
+
+- [小型模型的本地评估](https://example.org/demo) (示例)
+  **发生了什么**：示例团队给同一批问题保存了三次运行的结果。
+  **意味着什么**：可以逐条对照不同版本的回答。
+
+## AI 应用
+
+- [把会议记录整理成待办](https://example.org/notes) (示例)
+  **发生了什么**：保留原文段落和负责人字段，供人工复核。
+</pre></details><p>Excerpts from the generated page for 2025-01-06.</p><h3>小型模型的本地评估</h3><p><strong>发生了什么</strong> 示例团队给同一批问题保存了三次运行的结果。</p><h3>把会议记录整理成待办</h3><p><strong>发生了什么</strong> 保留原文段落和负责人字段，供人工复核。</p></section><a href="../ai-daily-digest.png"><img class="screen" alt="AI Daily Digest screenshot" src="../ai-daily-digest.png"></a><h2>Start in the repository root</h2><p>Use Python 3.11 or 3.12. Preview two fictional stories without a model key or WeChat account.</p><pre><code>python -m pip install -r requirements.txt
+python preview.py</code></pre><p>Open <code>preview/index.html</code> and follow the entry for 2025-01-06. Edit <code>examples/sample.md</code> and rebuild to check headlines, sections and article layout.</p><h2>Before you start</h2><p>Live collection contacts external sources and model calls may incur charges. The archive indexes morning editions by date. WeChat delivery is a separate manual action after editorial and account checks.</p><aside>Related project　<a href="douyin-ai-demand-radar.html">Douyin AI Demand Radar</a></aside></main><footer class="wrap"><a href="index.html">Blake’s project directory</a><a href="https://github.com/a279679426">github.com/a279679426 ↗</a></footer></body></html>
