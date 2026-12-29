@@ -80,7 +80,7 @@ h1 span{display:block}
 .bio-grid{display:grid;grid-template-columns:33% 1fr;align-items:center;gap:10%}
 .tag{font-size:clamp(15px,1.3vw,20px);text-transform:uppercase;padding:5px 12px;margin-bottom:14px}
 .bio h2{margin-bottom:28px;font-size:clamp(36px,3.8vw,62px)}
-.bio p,.work p,.cases details div,.honor p,.life p,.cta p{color:#534a42}
+.bio p,.work p,.honor p,.life p,.cta p{color:#534a42}
 .bio p+p{margin-top:16px}
 .under{display:inline-flex;align-items:center;gap:9px;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;line-height:1.6}
 .under:hover,.paper:hover,.foot a:hover,.work:hover h3{color:#a34600}
@@ -106,8 +106,6 @@ h1 span{display:block}
 .text-links{border-block:1.5px solid #d9cdbb;padding:24px 0;justify-content:space-between;font-size:16px}
 .pill{background:var(--orange);display:inline-flex;align-items:center;gap:24px;padding:18px 27px;color:#311906;border-radius:44px;transition:all .2s;font-size:18px}
 .actions{margin-top:30px}
-.cases{margin-top:90px}
-.cases>h3{font-size:clamp(28px,2.6vw,40px);margin-bottom:24px}
 details{border-top:1.5px solid #d9cdbb}
 details:last-child{border-bottom:1.5px solid #d9cdbb}
 summary{display:flex;align-items:center;justify-content:space-between;gap:20px;list-style:none;padding:22px 0;font-size:21px}
@@ -192,7 +190,7 @@ footer h2{font-size:clamp(50px,5.7vw,84px);line-height:1.09}
  body{font-size:16px}
  .grid{gap:36px;margin:30px 0}
  .work h3{margin:14px 0 5px}
- .cases{margin-top:59px}summary{font-size:18px}
+ summary{font-size:18px}
  .projects{padding-bottom:67px}.pill{font-size:16px;padding:15px 19px;gap:16px}
  .text-links,.actions{gap:14px 20px}
  .text-links{display:grid;font-size:15px}
