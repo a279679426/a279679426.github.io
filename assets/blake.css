@@ -89,10 +89,8 @@ h1 span{display:block}
 .photo{padding:13px 13px 4px;border-radius:5px;background:#fffdf9;box-shadow:0 16px 35px #40200422;transform:rotate(-4deg)}
 .photo img{height:auto;aspect-ratio:.78;object-position:50% 40%}
 .photo figcaption{text-align:center;font:700 17px/2.8 var(--mono);color:var(--navy)}
-.timeline{margin-top:74px}
-.job,.honor{display:grid;grid-template-columns:33% 1fr;gap:10%;padding-block:31px;border-top:1.5px solid #d9cdbb}
-.job span{font:700 17px/1.7 var(--mono);color:var(--navy)}
-.job b{display:block;margin:7px 0;color:#634c36;font-size:16px}
+.tools{margin-top:56px}
+.honor{display:grid;grid-template-columns:33% 1fr;gap:10%;padding-block:31px;border-top:1.5px solid #d9cdbb}
 .projects{padding-top:32px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:43px 32px;margin:44px 0}
 .shot{aspect-ratio:1.78;overflow:hidden;border-radius:18px;padding:7.5% 7% 0;background:#c3e1da}
@@ -184,12 +182,12 @@ footer h2{font-size:clamp(50px,5.7vw,84px);line-height:1.09}
  .who h2{font-size:1.22em;display:inline;margin-right:10px}
  .who div{display:inline}.what{width:86%;top:auto;left:7%;bottom:4%;text-wrap:pretty}
  .skills{display:none}.readout:before,.readout:after{display:none}
- .bio-grid,.grid,.life-copy,.job,.honor,footer .wrap{grid-template-columns:1fr;gap:22px}
+ .bio-grid,.grid,.life-copy,.honor,footer .wrap{grid-template-columns:1fr;gap:22px}
  .bio,.honors,.life{padding-block:62px}
  .portrait{width:66%;max-width:290px;margin:0 auto 30px}
  .bio h2{font-size:34px;margin-bottom:18px}.bio p+p{margin-top:14px}
- .timeline{margin-top:42px}
- .job,.honor{gap:11px;padding:23px 0}.job span{font-size:14px}
+ .tools{margin-top:36px}
+ .honor{gap:11px;padding:23px 0}
  .tag{font-size:14px}
  body{font-size:16px}
  .grid{gap:36px;margin:30px 0}
