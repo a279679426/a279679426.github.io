@@ -11,3 +11,22 @@
 .guidelist span{display:block;color:#42546a;margin-top:4px}
 @media(max-width:460px){nav{gap:12px;font-size:13px}.brand{font-size:19px;gap:4px}.brand svg{width:22px}.article th,.article td{padding:6px}}
 @media(max-width:365px){nav{gap:8px;font-size:12px}.brand{font-size:17px}}
+@font-face{font-family:Outfit;src:url(assets/outfit.woff2) format("woff2");font-style:normal;font-weight:700 950;font-display:swap}
+body{background:#f5efe6;color:#302a25}
+header{border-color:#ddd1c1}
+.brand svg{width:32px;height:34px;color:#302a25}
+.brand,h1,h2,h3,.row b,.features strong,.guidelist b{font-family:Outfit,"PingFang SC",system-ui,sans-serif;font-weight:800}
+header nav{font-weight:650}
+a,.row:hover,.features a:hover,.bar h2 span,.hint,.quick button,button,summary{color:#233c76}
+.row,.detail aside,footer,.bar,.gh,.guidelist{border-color:#d9cdbb}
+.row:hover,#empty,#contact,.example,pre{background:#ebe0d1}
+.row[data-demo="1"] .mode{color:#18655f}
+.primary{background:#ff8611;color:#301b0e;border-radius:44px;font-weight:bold;padding-inline:22px}
+.primary:hover{background:#ff9b2c}
+.find label,select{background:#fffaf3;border-color:#cebfa9}
+.find input{background:transparent}
+input[type=checkbox],input[type=range]{accent-color:#233c76}
+.intro p,.detail p,#contact p,.meta,.mode,small,.features span,.guidelist span{color:#5c524b}
+.bar h2 span{background:#233c76;color:#fff;padding:1px 6px;display:inline-block;transform:rotate(-5deg)}
+.detail{max-width:840px}
+@media(max-width:420px){.brand{font-size:19px;gap:4px}.brand svg{width:23px}header nav{font-size:13px;gap:11px}}

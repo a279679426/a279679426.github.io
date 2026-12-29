@@ -1,0 +1,10 @@
+{
+  "name": "blake-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild room.js --bundle --format=iife --target=es2020 --minify --outfile=../assets/room.js"
+  },
+  "dependencies": { "three": "0.180.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

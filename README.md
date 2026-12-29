@@ -1,7 +1,17 @@
-# Blake 的项目和教程
+# 郑丁铭 · Blake Zheng
 
-[中文目录](https://a279679426.github.io/) · [English](https://a279679426.github.io/en/) · [实测教程](https://a279679426.github.io/guides.html) · [合作](https://a279679426.github.io/#contact)
+[个人网站](https://a279679426.github.io/) · [English](https://a279679426.github.io/en/) · [49 个项目](https://a279679426.github.io/projects.html) · [实测教程](https://a279679426.github.io/guides.html)
 
-49 个项目涵盖 AI Agent、创作者工具、视频处理、数据分析和开发实践。每个项目都列出使用场景、复现条件与对应的代码仓库。
+上海的 AI 工程师与自由健身教练。这里收录我的项目、研究、训练和创作者实践。
 
-Explore 49 projects, from AI agents and creator tools to video production and data analysis. Each page links to its repository and explains what you can test locally.
+I’m an AI engineer and independent fitness coach in Shanghai. Explore my projects, research, training and creator tools.
+
+## Local preview
+
+Serve the static files with `python3 -m http.server 8080 --bind 127.0.0.1` and open http://127.0.0.1:8080/ in your browser.
+
+The WebGL scene is an original Three.js model of Blake’s workspace. Visual inspiration from [David Heckhoff](https://david-hckh.com/). Three.js, Outfit and Space Mono license notices are in the assets directory.
+
+## Scene source
+
+The editable studio is in `source/room.js`. To rebuild the browser bundle, run `npm install` and `npm run build` inside `source/`. The published pages work without installing Node.
