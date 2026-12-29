@@ -214,3 +214,43 @@ body:has(dialog[open]){overflow:hidden}
 @media(prefers-reduced-motion:reduce){.scroll span:before{animation:none}}
 @media(min-width:761px) and (min-aspect-ratio:2/1){.stage{left:26%}.hello{left:14%}}
 @media(max-width:365px){.controls{gap:6px}.collab{padding-inline:12px}.controls>*:not(.collab){width:34px;height:34px}.mark svg{width:26px}.hello{top:14.2%}}
+.recognition{border-top:1.5px solid #d9cdbb;padding:32px 0 42px}
+.recognition:last-child{padding-bottom:0}
+.recognition h4{font:800 19px/1.35 var(--type);margin:0 0 12px;color:var(--navy)}
+.recognition li::marker,.scholarships li::marker{color:#a44711}
+.ranks,.credentials{display:grid;margin-top:28px}
+.ranks{grid-template-columns:1fr 1fr;gap:7%}
+.ranks>div>div+div{margin-top:28px}
+.credentials{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 24px;align-items:start}
+.certificate{text-align:left;cursor:zoom-in;color:#594e43;font-size:14px;line-height:1.55;width:100%}
+.certificate span,.certificate strong{display:block}
+.certificate strong{color:var(--ink);font:800 19px/1.3 var(--type);margin:14px 0 5px}
+.certificate .scan-frame{display:grid;place-items:center;aspect-ratio:1.39;background:white;border-radius:10px;overflow:hidden;outline:1px solid #302a251a;transition:box-shadow .2s}
+.scan-frame img{height:100%;object-fit:contain;min-height:0}
+.certificate:hover .scan-frame{box-shadow:0 6px 18px #302a2521}
+.certificate:hover strong{color:#924005}
+.more-creds{align-self:center;padding-left:16px;font-size:16px}
+.viewer{overflow:auto;max-width:min(85vw,100%);max-height:74svh;margin:auto;overscroll-behavior:contain}
+.viewer.zoomed img{max-width:none;max-height:none;cursor:zoom-out}
+.viewer p{padding:36px}
+dialog .close{z-index:1;top:15px;right:15px;width:42px;height:42px;box-shadow:0 2px 8px #0002}
+dialog button{flex-shrink:0}
+dialog .zoom{width:auto;color:var(--navy);font-size:15px;font-weight:700}
+#caption{flex:1;text-align:center;line-height:1.3;padding:10px 0}
+@media(max-width:960px){.credentials{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ .recognition{padding:24px 0 29px}
+ .ranks{grid-template-columns:1fr;gap:22px}
+ .ranks>div>div+div{margin-top:22px}
+ .ranks,.credentials{margin-top:22px}
+ dialog div{font-size:14px;gap:6px}
+ dialog button{width:38px}
+ dialog .close{top:5px;right:5px;width:36px;height:36px}
+}
+@media(max-width:540px){
+ .credentials{grid-template-columns:1fr;gap:28px}
+ .more-creds{padding:22px 0 0;border-top:1px solid #d9cdbb}
+}
+#nav.over-honors{background:var(--paper)}
+.cert-heading{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px 18px}
+.cert-heading span{font-size:14px;color:#645344}
