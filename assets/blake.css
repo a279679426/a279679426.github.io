@@ -217,10 +217,8 @@ body:has(dialog[open]){overflow:hidden}
 .recognition{border-top:1.5px solid #d9cdbb;padding:32px 0 42px}
 .recognition:last-child{padding-bottom:0}
 .recognition h4{font:800 19px/1.35 var(--type);margin:0 0 12px;color:var(--navy)}
-.recognition li::marker,.scholarships li::marker{color:#a44711}
-.ranks,.credentials{display:grid;margin-top:28px}
-.ranks{grid-template-columns:1fr 1fr;gap:7%}
-.ranks>div>div+div{margin-top:28px}
+#competitions li::marker,.recognition li::marker,.scholarships li::marker{color:#a44711}
+.credentials{display:grid;margin-top:28px}
 .credentials{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 24px;align-items:start}
 .certificate{text-align:left;cursor:zoom-in;color:#594e43;font-size:14px;line-height:1.55;width:100%}
 .certificate span,.certificate strong{display:block}
@@ -240,9 +238,7 @@ dialog .zoom{width:auto;color:var(--navy);font-size:15px;font-weight:700}
 @media(max-width:960px){.credentials{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
  .recognition{padding:24px 0 29px}
- .ranks{grid-template-columns:1fr;gap:22px}
- .ranks>div>div+div{margin-top:22px}
- .ranks,.credentials{margin-top:22px}
+ .credentials{margin-top:22px}
  dialog div{font-size:14px;gap:6px}
  dialog button{width:38px}
  dialog .close{top:5px;right:5px;width:36px;height:36px}
