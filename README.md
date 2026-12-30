@@ -2,9 +2,9 @@
 
 [个人网站](https://a279679426.github.io/) · [English](https://a279679426.github.io/en/) · [51 个项目](https://a279679426.github.io/projects.html) · [实测教程](https://a279679426.github.io/guides.html)
 
-上海的 AI 工程师与自由健身教练。这里收录我的项目、研究、训练和创作者实践。
+我是郑丁铭，朋友们叫我 Blake 或丁丁。我在上海做 AI 工程、Web3 应用和自媒体，研究如何把真实需求做成有人愿意用的产品。
 
-I’m an AI engineer and independent fitness coach in Shanghai. Explore my projects, research, training and creator tools.
+I’m Dingming Zheng, also known as Blake or Dingding. I build AI and Web3 applications in Shanghai and use street interviews to discover what people need from AI tools.
 
 ## Local preview
 

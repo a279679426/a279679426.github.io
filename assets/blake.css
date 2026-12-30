@@ -271,3 +271,6 @@ dialog .zoom{width:auto;color:var(--navy);font-size:15px;font-weight:700}
 .teams .team-cover{aspect-ratio:1.65;object-fit:contain;border-radius:15px;background:#eee7d8;box-shadow:0 3px 15px #302a2514;margin-bottom:18px;transition:transform .25s;outline:1px solid #302a251a}
 .teams a:nth-child(2) .team-cover{background:#170f08}
 .teams a:hover .team-cover{transform:translateY(-4px)}
+.readout.what{text-align:center;text-wrap:balance}.readout.what span{white-space:nowrap}
+@media(min-width:761px) and (max-width:1000px){.readout.what{font-size:13px;padding-inline:10px}}
+@media(max-width:400px){:lang(en) .who div{display:block}}
