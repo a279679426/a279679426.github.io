@@ -1,89 +1,276 @@
 <!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Library · Blake</title><meta name="description" content="What I learn from building AI products, interviewing creators and testing tools.">
+<title>AI Library · Blake</title><meta name="description" content="Field notes on AI products, video and business services. Each note opens with a takeaway, explains the reasoning and walks through an example.">
 <link rel="canonical" href="https://a279679426.github.io/en/library.html"><link rel="alternate" hreflang="zh-CN" href="https://a279679426.github.io/library.html"><link rel="alternate" hreflang="en" href="https://a279679426.github.io/en/library.html">
-<meta property="og:title" content="AI Library"><meta property="og:description" content="What I learn from building AI products, interviewing creators and testing tools."><meta property="og:url" content="https://a279679426.github.io/en/library.html">
+<meta property="og:title" content="AI Library"><meta property="og:description" content="Field notes on AI products, video and business services. Each note opens with a takeaway, explains the reasoning and walks through an example."><meta property="og:url" content="https://a279679426.github.io/en/library.html">
 <link rel="icon" href="../assets/blake.svg"><link rel="alternate" type="application/rss+xml" title="AI Library" href="feed.xml">
 <link rel="stylesheet" href="../assets/blake.css?v=library"><link rel="stylesheet" href="../assets/library.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "url": "https://a279679426.github.io/en/library.html", "headline": "AI Library", "description": "What I learn from building AI products, interviewing creators and testing tools.", "inLanguage": "en", "author": {"@type": "Person", "name": "Dingming Zheng", "url": "https://a279679426.github.io/en/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "url": "https://a279679426.github.io/en/library.html", "headline": "AI Library", "description": "Field notes on AI products, video and business services. Each note opens with a takeaway, explains the reasoning and walks through an example.", "inLanguage": "en", "author": {"@type": "Person", "name": "Dingming Zheng", "url": "https://a279679426.github.io/en/"}}</script>
 </head><body class="reading">
 <header class="wrap mast"><a class="by" href="index.html"><img src="../assets/blake.svg" alt="">Blake</a>
 <div><a href="projects.html">Projects</a><a href="library.html">AI Library</a><a href="../library.html" class="lang">中</a></div></header>
-<main class="wrap"><div class="shelf"><div><span class="tag">Blake’s field notes</span><h1>AI Library</h1><p>What I learn from building AI products, interviewing creators and testing tools.</p>
+<main class="wrap"><div class="shelf"><div><span class="tag">Blake’s field notes</span><h1>AI Library</h1><p>Field notes on AI products, video and business services. Each note opens with a takeaway, explains the reasoning and walks through an example.</p>
 <div class="jump"><a href="fde.html">FDE course ↗</a><a href="#faq">FAQ ↓</a><a href="feed.xml">RSS for notes ↗</a></div></div><img src="../assets/notebook.svg" alt=""></div>
 <div id="catalog"><div class="filters" hidden>
 <label class="finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg><input type="search" aria-label="Search library" placeholder="Search notes, guides and tools"></label><div class="types"><button type="button" data-kind="all" aria-pressed="true">All</button><button type="button" data-kind="notes" aria-pressed="false">Notes</button><button type="button" data-kind="guides" aria-pressed="false">Guides</button><button type="button" data-kind="tools" aria-pressed="false">Resources</button></div></div>
-<p role="status" id="results">16 entries</p>
+<p role="status" id="results">22 entries</p>
 <div id="nothing" hidden><h3>No matches</h3><button class="under">Clear search and filters</button></div>
+<a class="entry" data-type="notes" data-key="交接 企业AI改造 岗位 SOP FDE handover 陈厂长 私董会 # Where should a business start using AI? Try a shift change
+
+If a three-store bakery asked me to help with AI, I’d visit just before closing. Ten minutes at the counter might explain tomorrow morning’s first unnecessary phone call.
+
+## Takeaway
+
+Look for a handover that happens daily, regularly prompts follow-up questions and can be checked the next morning. Let AI draft a record and keep the usual person responsible for verifying it. See whether the next shift can get straight to work before trying another store.
+
+## Why
+
+Imagine the closing clerk sends a message. “Six loaves left. Bake a little less tomorrow.” The morning baker calls to ask, “Does that include the four loaves customers reserved?” The clerk is asleep. The baker has to guess how much dough to mix.
+
+An assistant that writes elegant daily reports might produce “Six units in stock. A modest reduction in production is advisable.” The baker still has to make the call. The missing fact is how many loaves a walk-in customer can actually buy.
+
+A handover is a useful first experiment because each side can check something specific. One person knows what was counted. The next person knows whether they have enough information to work. You can get feedback overnight.
+
+## How to try it
+
+**Follow one message to its destination.** Watch the evening clerk hand over as usual. Ask the baker to read the message. Each time they say “I’d have to ask,” record who they’d call and what they need to confirm. Start with questions that have come up repeatedly.
+
+**Draft a tiny form.** If the clerk confirms six loaves in total and four reserved, two are available for walk-ins. Show all three numbers together with the time of the count. When only the total is known, flag both remaining fields for confirmation. The clerk fills them in before signing off.
+
+**Try five shifts.** Keep the old record during the trial. If the two records disagree, ask the person on duty to recount. Track morning calls about quantities, extra minutes spent closing and transcription errors. If one fewer call costs the evening team twenty extra minutes, remove fields nobody uses.
+
+Finally, ask a clerk who missed the pilot to handle one closing shift independently. Can they spot missing information, find the right person to ask and leave an uncertain figure blank? That tells me whether the approach is ready for a second store." href="note-handover.html"><span>Notes</span><div><h3>Where should a business start using AI? Try a shift change</h3><p>If a three-store bakery asked me to help with AI, I’d visit just before closing. Ten minutes at the counter might explain tomorrow morning’s first unnecessary phone call.</p></div><i aria-hidden="true">↗</i></a>
+<a class="entry" data-type="notes" data-key="投流 线索 获客成本 转化率 广告 复盘 cost per lead 陈厂长 私董会 # Two videos cost ¥300 each. Which one brought better leads?
+
+One video brought 30 inquiries. Another brought ten. If you can only make one follow-up next week, which would you choose? I’d start with the team answering the messages.
+
+## Takeaway
+
+For an AI service, I track the journey from advertising spend to an actual conversation about the work. Follow the same group at each step and give each campaign the same amount of time. Locate the drop-off before changing the video, the first reply or the booking process.
+
+## Why
+
+Here’s a fictional example. Video A offers free AI templates. It costs ¥300 and generates 30 inquiries, or ¥10 each. Video B shows a store checking daily shift reports. It also costs ¥300 and generates ten inquiries, or ¥30 each. A looks far cheaper.
+
+After seven days, two store managers from A and five from B have attended a demo. That works out to ¥150 per attendee for A and ¥60 for B. If the goal this week is getting managers to try the product, I’d test another video like B. To compare revenue, I’d still need to track signed orders and delivery.
+
+Before dropping A, check the timing. What if it ran over a weekend and nobody replied for two days, while B had a dedicated person responding immediately? The apparent difference between topics could partly reflect response times.
+
+## How to try it
+
+**Define a count.** Count the first inquiry from a person once, even if they send five messages. Track people who booked and missed the appointment separately. Give each video seven days from publication.
+
+**Count the quiet campaigns too.** Suppose a third test spent ¥60 without a single inquiry. Include that spend in the total. Track filming and response time separately. Across the three videos, ¥660 divided by seven distinct attendees is about ¥94 each. Dropping the unsuccessful campaign would make the average look better than it was.
+
+**Read a conversation that stalled.** Several managers might have asked whether they needed to install software. The reply might simply have been a booking form. Try explaining what they need to prepare first. Keep the video and response hours consistent and watch how many people get stuck again.
+
+With so few people, one additional attendee can move the average a lot. I’d use the result to plan another small test before increasing the budget." href="note-leads.html"><span>Notes</span><div><h3>Two videos cost ¥300 each. Which one brought better leads?</h3><p>One video brought 30 inquiries. Another brought ten. If you can only make one follow-up next week, which would you choose? I’d start with the team answering the messages.</p></div><i aria-hidden="true">↗</i></a>
+<a class="entry" data-type="notes" data-key="自媒体 IP 口播 抖音 短视频 受众 creators 陈厂长 私董会 # How I’d film the same AI feature for three audiences
+
+AI can find a sentence I want to cut from a half-hour interview. Before filming that feature, I’d decide who’s watching. Is it an editor, the person on camera or the buyer?
+
+## Takeaway
+
+I’d keep the demonstration material constant and change three things for each viewer. Open with a problem they encountered today, show the moment that resolves it and end with a question they can answer from experience. That tells me where to point the camera before I start.
+
+## Why
+
+Imagine opening with “We built an agent with semantic search and timestamp retrieval.” A technical colleague might follow. An editor facing a third client reminder still has to figure out whether this tool can locate the moment a guest laughed and said, “I nearly closed the shop that day.”
+
+The buyer may understand the time saving and worry about rework if someone cuts a sentence incorrectly. The speaker wants to know whether the edit changes their meaning. A single recording of a search box might answer just one of those concerns.
+
+I like looking for topics in actual work. A person dragging a playhead back and forth five times creates an instantly recognizable scene for another editor. Those few seconds can carry the opening.
+
+## How to try it
+
+Before recording, I write down three names and give each one a line. If all I can say about someone is that they want to be more efficient, I spend another five minutes talking to them.
+
+**For the editor.** Ask, “Your client remembers a guest talking about nearly closing the shop. How would you find that moment?” Show manual scrubbing, search for the idea and play a candidate clip. Keep the original sound so the viewer can judge the match.
+
+**For the creator.** Record a fictional line. Play “I wouldn’t open a shop” and then the full sentence, “I wouldn’t open a shop with a half-price sale on day one.” Demonstrate why the surrounding lines matter. Would the viewer prefer a quote or a playable section with context?
+
+**For the buyer.** Give two colleagues different handover sheets. One has text alone. The other links to the recording. Ask them to find a requested edit and track time and errors. Until you have measured results, present this as a live challenge.
+
+After publication, I look for comments containing specific details of someone’s work. “Three of us edit together. How do we share timestamps?” gives me a clear audience and topic for the next video." href="note-audience.html"><span>Notes</span><div><h3>How I’d film the same AI feature for three audiences</h3><p>AI can find a sentence I want to cut from a half-hour interview. Before filming that feature, I’d decide who’s watching. Is it an editor, the person on camera or the buyer?</p></div><i aria-hidden="true">↗</i></a>
+<a class="entry" data-type="notes" data-key="原型 需求验证 产品演示 product demo 陈厂长 私董会 # The client says “Looks good.” Should you keep building?
+
+“Looks good” can be a difficult response to a product demo. I’d hand the mouse to the client and ask if they could walk through a problem from yesterday.
+
+## Takeaway
+
+Before spending weeks on an AI product, I sketch three screens. Where does the material come from? What happens when something unexpected comes up? What can the next person take away? A useful response is “We’d never do it that way,” followed by an explanation of the real process.
+
+## Why
+
+Imagine building an order assistant for a florist. The owner wants customer messages turned into orders. The mock-up has a name, address, flower choice and delivery time. The owner likes it. The florist assembling the bouquet asks, “She said to leave the card unsigned. Where did you put that?”
+
+A note buried in a chat history could easily go unseen by the person writing the card. An order with every other field correct could still embarrass someone. A simple order sheet a florist can mark up makes that detail easier to discover than a tour of ten features.
+
+The person running a demo also knows every button and tends to choose a complete message. Left alone, the client might immediately reopen the conversation to find the address the customer changed ten minutes ago.
+
+## How to try it
+
+**Show the messages first.** Make up a short exchange. “Please deliver white roses to reception tomorrow afternoon. Actually, make that the café downstairs.” Explain that the screens are mock-ups with hand-entered data. Ask what’s missing before offering an answer.
+
+**Leave one awkward decision.** Put both destinations side by side. Can the florist send this out? If someone must check with the buyer first, have the florist mark who asks and who sees the confirmation. Use their own wording on the next version of the button.
+
+What happens if the customer hasn’t replied when the courier needs the order? This question often reveals a rule everyone on the team takes for granted.
+
+**Hand the order to someone new.** Ask a colleague who hasn’t read the chat where the flowers go, what goes on the card and what remains uncertain. Circle each item that forces them to call the order taker.
+
+At the end, I’d ask whether a staff member can try three redacted past orders next week. If the owner only wants to look around, I record a demo viewed. A booking or sale needs its own evidence." href="note-demo.html"><span>Notes</span><div><h3>The client says “Looks good.” Should you keep building?</h3><p>“Looks good” can be a difficult response to a product demo. I’d hand the mouse to the client and ask if they could walk through a problem from yesterday.</p></div><i aria-hidden="true">↗</i></a>
+<a class="entry" data-type="notes" data-key="企业培训 验收 FDE workshop 陈厂长 私董会 # Did the AI workshop work? Check Monday’s first assignment
+
+The workshop ends and the group chat fills with requests for the slides. If you want to know what people learned, I’d look at the first piece of work they turn in on Monday.
+
+## Takeaway
+
+Start with a task someone must finish independently back at their desk. Put an acceptable result on the table and plan the lesson backwards. Save an example nobody has seen for the end of class. Watch where participants still need to call the instructor over.
+
+## Why
+
+Imagine a workshop for renovation project managers. The instructor feeds clean meeting notes into an assistant and gets a neatly formatted task list in seconds. Everyone follows along. Back at work, the client writes, “The tiles should arrive Friday.” Purchasing adds, “The warehouse hasn’t confirmed.” The assistant enters Friday as the delivery date.
+
+A manager who schedules the installers from that list risks wasting a trip. The hard part is knowing which field to leave open and who can resolve the uncertainty. When the instructor removes every messy detail from the exercise, participants lose the very part they need to practice.
+
+There’s another trap. The instructor leans over a shoulder and says, “Add one more requirement here.” At home, the learner discovers how much that quiet suggestion mattered.
+
+## How to try it
+
+**Find something that was sent back.** Ask a supervisor for redacted copies of a first draft and its approved version. Who prompted the change from Friday to “awaiting confirmation”? Turn that exchange into a fictional exercise. Keep the disagreement and remove actual addresses and contact details.
+
+**Run three rounds.** First, fill out the list while pointing to the source of every entry. Then work in pairs. One person prepares it and the other schedules the workers. In round three, give everyone a different exchange about cabinet doors that need measuring again. Stay quiet.
+
+Ask a neighbor to plan tomorrow’s work from the finished list. Circle the line where they hesitate.
+
+**Check three things.** Can someone locate the original message? Did an uncertain detail become a promise? Who will follow up and when? If half the room misses the last point, demonstrate it again and try a fresh example.
+
+The next week, ask the supervisor to bring back a list the team actually used. Which cell still needed editing? I’d start the next class with that cell and cut a tool demonstration to make time for it." href="note-workshop.html"><span>Notes</span><div><h3>Did the AI workshop work? Check Monday’s first assignment</h3><p>The workshop ends and the group chat fills with requests for the slides. If you want to know what people learned, I’d look at the first piece of work they turn in on Monday.</p></div><i aria-hidden="true">↗</i></a>
+<a class="entry" data-type="notes" data-key="行业经验 审美 知识库 隐性知识 expertise 陈厂长 私董会 # How do you teach AI what an expert spots in a second?
+
+The lighting is beautiful and the composition works. The photographer still rejects the cover photo. My first request would be to see the one that almost made the cut beside the one they chose.
+
+## Takeaway
+
+Ask an expert for two similar pieces of work that led to different decisions. Have them point to the difference and explain it. Then bring out an unfamiliar example to see whether the explanation still holds. A judgment that survives this test can help train a colleague and guide an AI assistant’s first review.
+
+## Why
+
+Imagine making an anniversary film about a family noodle shop. One photograph catches dough flying through the air. Another shows a master and an apprentice folding the edges of a dumpling together. Both are sharp. The first has more energy, but the photographer picks the second because the film is about passing a craft down.
+
+Give an assistant only the finished film and ask it to infer the photographer’s style. It might conclude that the photographer likes pairs of people. Next time the shop promotes a new dumpling, the assistant keeps looking for pairs and misses a close-up of the filling. The finished work hides the alternatives and the original brief.
+
+A similar mistake can cost a business money. A senior colleague deletes a line on a quote. A new hire assumes it should always be blank. In fact, this customer arranged their own shipping. Who pays the difference on the next order?
+
+## How to try it
+
+**Keep the runner-up.** Choose examples cleared for training and remove identifying details. Ask the photographer to pick the one image they would send the client and circle the area that settled the decision. Have them choose before they explain.
+
+**Change one condition.** Keep the photos and change the film title from “Learning from the Master” to “How Do Those Noodles Fly?” If the answer changes, record the reasoning. Start with what the title promises and find the frame that delivers on it.
+
+**Ask someone else to try.** Give three fresh photos to a colleague and the assistant. Have each pick one and write a sentence explaining why. When they disagree, check whether they interpreted the brief differently or the key action was simply hard to see.
+
+Sometimes the expert says, “None of these. We need another close-up.” I write that down too. Knowing when to ask for more material is especially hard to learn from a gallery of finished work." href="note-craft.html"><span>Notes</span><div><h3>How do you teach AI what an expert spots in a second?</h3><p>The lighting is beautiful and the composition works. The photographer still rejects the cover photo. My first request would be to see the one that almost made the cut beside the one they chose.</p></div><i aria-hidden="true">↗</i></a>
 <a class="entry" data-type="notes" data-key="街采 访谈 视频 short video interviews # How I turn “I want an AI assistant” into a useful interview
 
-When I interview people on the street in Shanghai, I’m interested in the last time they struggled with a task. If someone says they want AI for short videos, I’d write that down and ask three questions.
+My favorite moment during a street interview in Shanghai is when someone says, “Hang on, let me show you how I did this last time.” That’s when the interview really starts.
 
-## What took the longest last time?
+## Takeaway
 
-Imagine two editors who both say editing takes too long. One has two hours of footage and needs the ten seconds where a guest made a point. The other finished the cut and discovered that vertical captions cover a face. One needs a timestamp. The other needs a preview in two formats.
+When someone asks for help editing videos, I put my product pitch away. I want to leave knowing what they started with, where they got stuck and how they got the work out the door. If they’re interested, we can arrange a ten-minute test.
 
-## How do you handle it today?
+## Why
 
-A handwritten list of timecodes is already a first input format. I’d ask what goes on that page, who gets it next and how they match it to the recording.
+Picture two creators who both say editing takes forever. One needs to find a sentence in two hours of footage. She remembers the guest laughing but has no idea when it happened. The other has a finished cut. A client requested a vertical version, and the captions now cover the speaker’s mouth.
 
-## What would you try next time?
+Ask whether they want a tool that cuts editing time in half and both might agree. Build something that automatically shortens pauses and you might help neither. One needs to locate a moment. The other needs to compare two layouts. Suggest a solution too early and you risk hearing your own idea echoed back to you.
 
-A small trial could use ten minutes of cleared footage. Ask the editor to choose a line in advance and see whether the tool jumps to it. Agreeing to talk, sharing material for a trial and paying for a tool are separate signals." href="note-fieldwork.html"><span>Notes</span><div><h3>How I turn “I want an AI assistant” into a useful interview</h3><p>When I interview people on the street in Shanghai, I’m interested in the last time they struggled with a task. If someone says they want AI for short videos, I’d write that down and ask three questions.</p></div><i aria-hidden="true">↗</i></a>
+There may be another person with a vote. The second creator could move the subtitles, but the client might insist on seeing both the product and the speaker’s face. Who signs off changes what I need to test.
+
+## How to try it
+
+**Go back to yesterday.** “When did you start editing your last video? Where did you pause the longest?” If the answer is vague, ask which file they opened next. Concrete actions help reconstruct the sequence.
+
+**Study the workaround.** Imagine a handwritten list with guest names on the left and “laughs while describing her first sale” on the right. Which column does the editor scan first? Who gets the list next? If those short descriptions help someone find the shot, a verbatim transcript alone would miss an important part of the job.
+
+**Arrange a small test.** Get permission to use a short clip. Ask the creator to pick a line and find it as usual. Try the tool on a different clip of similar difficulty. Time both attempts. When playback starts, can you hear the line immediately? Is enough context intact to preserve its meaning?
+
+I keep three separate observations in my notes. Someone expressed interest, supplied footage for a trial or agreed to pay. Five minutes of conversation can establish the first. I’ll need more evidence for the other two." href="note-fieldwork.html"><span>Notes</span><div><h3>How I turn “I want an AI assistant” into a useful interview</h3><p>My favorite moment during a street interview in Shanghai is when someone says, “Hang on, let me show you how I did this last time.” That’s when the interview really starts.</p></div><i aria-hidden="true">↗</i></a>
 <a class="entry" data-type="notes" data-key="需求验证 抖音 创业 产品验证 Douyin demand # What do 133 videos prove about demand for an AI product?
 
-A creator offered to pay for a writing assistant and organized 133 talking-head videos. She wanted her followers to use it for free. The person preparing the material, the buyer and the writer can be different people.
+A creator offered to pay for a writing assistant and organized 133 talking-head videos. She wanted her followers to use the tool for free. Who should try the first version?
 
-## Track progress and evidence separately
+## Takeaway
 
-“Materials collected” goes under progress. Under evidence I can record the creator’s effort and her stated willingness to pay. Whether a follower can finish a draft alone is still open. Pausing the project would leave that question open, too.
+I’d invite a follower who actually plans to publish a video and ask them to bring a topic. Preparing a library shows the creator is willing to invest effort. Finishing a script, feeling comfortable recording it and coming back next week are three separate things to observe.
 
-## If I had one afternoon
+## Why
 
-I’d ask a follower to bring a topic they plan to publish. Give them a few examples cleared for this use and let them start with the assistant. Watch where they first get stuck before stepping in. Ask which line they kept and why they deleted another.
+Imagine a creator who teaches people to review neighborhood restaurants. She reads a sample opening and loves how much it sounds like her. A follower reads the same paragraph and says, “I’d never say that.” Show the draft only to the buyer and you could get glowing reviews for a script nobody wants to record.
 
-## Questions for the next session
+The buyer wants students to find the course useful. The person providing the examples wants their method represented faithfully. The person doing the writing wants words they can say on camera before dinner. In this case, one person plays the first two roles. The third voice is easy to miss.
 
-- Which examples can the creator license for this purpose?
-- Where does the writer need help with the topic, the opening or their own voice?
-- Will they come back on their own with another topic?
+Fans may also agree to a trial simply to support someone they admire. I keep invited participation separate from a return visit somebody initiates on their own.
 
-Those observations give me a concrete follow-up for the next conversation." href="note-evidence.html"><span>Notes</span><div><h3>What do 133 videos prove about demand for an AI product?</h3><p>A creator offered to pay for a writing assistant and organized 133 talking-head videos. She wanted her followers to use it for free. The person preparing the material, the buyer and the writer can be different people.</p></div><i aria-hidden="true">↗</i></a>
+## How to try it
+
+**Keep the first test to one afternoon.** Choose three examples cleared for use, one each for openings, concrete details and endings. Get consent before recording any activity. Suppose the volunteer wants to film a breakfast shop tomorrow and has a photo of the menu and two quick observations.
+
+**Wait before helping.** Note the first point where they hesitate. If “target audience” leaves them stuck, try “Who would you recommend this place to?” Check whether they can continue. Mark every intervention, including the small ones.
+
+**Have them read the draft aloud.** Perhaps they replace “bringing the city to life” with “The buns come out at 7:30. Ten minutes later they’re gone.” Ask where that detail came from. An eyewitness observation suggests a better question to ask before writing. A guess needs checking before it goes public.
+
+A week later, ask how they made their next video. If they remembered the three questions and never reopened the assistant, I’d try putting the questions on a small card. That might be the most useful thing they took away." href="note-evidence.html"><span>Notes</span><div><h3>What do 133 videos prove about demand for an AI product?</h3><p>A creator offered to pay for a writing assistant and organized 133 talking-head videos. She wanted her followers to use the tool for free. Who should try the first version?</p></div><i aria-hidden="true">↗</i></a>
 <a class="entry" data-type="notes" data-key="Skill 智能体 Agent 知识库 提示词 # When is a good prompt worth turning into a Skill?
 
-I save the first successful conversation as an example. The real test comes when a different person brings different material and still gets something useful.
+Someone asks you to design a ring. The first image looks beautiful. Tomorrow a second person arrives with a different budget, occasion and taste. How much of yesterday’s success can you reuse?
 
-## Try an everyday ring
+## Takeaway
 
-“Design a beautiful ring” invites a beautiful description. Someone who types all day might care more about a low setting and an edge that won’t snag a sweater. Those details give me a reason to choose one design over another.
+I turn a process into a Skill once I can explain which questions to ask, when to pause and how to judge the result. Think of it as a short operating manual for an AI assistant. Its value becomes clear when a different person walks in.
 
-## Four lines I keep
+## Why
 
-- Trigger. Someone has a wearing occasion in mind and wants to compare designs.
-- Inputs. Ask about use, budget and one non-negotiable constraint.
-- Stopping point. Compare directions before writing an image prompt. Leave manufacturing questions open until a prototype exists.
-- Check. Change the brief to an evening ring. Do the design and its rationale change?
+People casually add important constraints during a conversation. A client likes simple designs. You ask whether she wears gloves. She does, and her previous ring kept catching on sweaters. You lower the profile of the setting. She’s pleased, so you save the final image prompt.
 
-## A failure worth keeping
+A week later a friend wants a ring for a formal dinner. You reuse the prompt and get another small, low-profile design. Your friend wanted something visible from across the room. The final prompt preserved one client’s choice while losing the reason behind it.
 
-I’d run the same brief without a budget. If the assistant invents a price, I add an instruction to ask for the missing budget and rerun the example. That failure becomes a regression test for the next version." href="note-skill.html"><span>Notes</span><div><h3>When is a good prompt worth turning into a Skill?</h3><p>I save the first successful conversation as an example. The real test comes when a different person brings different material and still gets something useful.</p></div><i aria-hidden="true">↗</i></a>
+The question about gloves is worth saving. It made “simple” specific enough to check. For another person I might ask, “When will you wear it? What bothered you about the last piece of jewelry you wore?”
+
+## How to try it
+
+**Read a successful conversation backwards.** Identify the sentence that changed the design. Write down what the client added and what you changed in response. “I type all day and worry about discomfort” suggests comparing side profiles and how the band feels between fingers.
+
+**Split the work into two decisions.** Ask about the occasion, budget, lead time and one non-negotiable detail. Offer two directions with a trade-off for each. Once the client chooses, write the image instructions. Reserve judgments about comfort and construction for a physical prototype.
+
+**Give the Skill three tests.** Repeat the commuting scenario to check the sweater constraint. Switch to the evening occasion and ask it to explain why a bolder design could work. Finally, omit the budget and see if it invents a price.
+
+If it fails the third test, add a rule to ask for an acceptable range when the budget is missing. Rerun all three. I want to know both that the new issue is fixed and that the parts I liked still work." href="note-skill.html"><span>Notes</span><div><h3>When is a good prompt worth turning into a Skill?</h3><p>Someone asks you to design a ring. The first image looks beautiful. Tomorrow a second person arrives with a different budget, occasion and taste. How much of yesterday’s success can you reuse?</p></div><i aria-hidden="true">↗</i></a>
 <a class="entry" data-type="notes" data-key="公众号 RSS WeChat AI 热点 简报 # Why I start an AI newsletter with two fictional stories
 
-A repeated headline can come from two feeds covering the same announcement or from a template printing one title twice. Pulling new stories on every run makes it hard to tell which bug I fixed.
+It’s eight in the morning. Two headlines in the WeChat preview are identical. You have ten minutes. Do you rewrite the prompt, fetch fresh sources or open the input file?
 
-## Freeze the input
+## Takeaway
 
-My daily digest project includes two fictional stories. Run python preview.py, open preview/index.html and select the January 6, 2025 issue. Count the entries, then check each headline against its summary and link. No WeChat account is needed for the preview.
+I start with two easy-to-distinguish fictional stories. Once the headlines, summaries and links consistently match, I bring in real sources and a model. My AI Daily Digest project includes an exercise you can run without connecting a publishing account.
 
-## Change one stage at a time
+## Why
 
-- Keep the same stories while checking long headlines and paragraph spacing on a phone.
-- When introducing live feeds, compare source links. Two headlines can point to the same announcement.
-- When adding a model, put the summary beside the source and trace every new number, quote and date.
+A collector saves the stories, a model condenses them and a template displays the headlines and links. The same symptom can come from several different stages.
 
-## Keep an editorial checkpoint
+Suppose a software company publishes a release announcement and two outlets cover the same feature. The headlines differ, but you have an editorial decision to make about how many stories the reader needs. Now imagine two unrelated stories in the input file and a template that repeats the first headline in both slots. Switching feeds five times could leave that bug intact.
 
-Rendering a page and approving a story are two decisions. If a reader asks where a claim came from, I want to be able to point to the passage that supports it." href="note-digest.html"><span>Notes</span><div><h3>Why I start an AI newsletter with two fictional stories</h3><p>A repeated headline can come from two feeds covering the same announcement or from a template printing one title twice. Pulling new stories on every run makes it hard to tell which bug I fixed.</p></div><i aria-hidden="true">↗</i></a>
+Fetching new stories for every test also changes the conditions. A cleaner result could simply mean today’s stories have shorter titles, fewer duplicates or complete bylines. A fixed pair gives me something to compare tomorrow’s changes against.
+
+## How to try it
+
+**Check the simplest facts first.** Set up the project as described in its guide. Run `python preview.py` from the project directory, open `preview/index.html` and select `2025-01-06`. Count the entries and compare each headline, summary and link with the input. The sample URLs are there to check that each entry gets the right address.
+
+**Make one deliberate change.** In a copy of the sample, prepend “Test two” to the second headline. Regenerate and refresh. If both headlines change, check which item the template reads. If neither changes, check the input path and the date you opened.
+
+**Restore one moving part at a time.** Add real sources while keeping the layout fixed. Trace overlapping coverage to the original announcement and see whether a second outlet adds hands-on testing. Then enable model summaries and check each date, number and eligibility condition against the original.
+
+If the announcement says “a pilot for selected users this week” and the summary promises everyone access today, send it back. Before publishing, I read the issue on my phone and follow the link to the exact passage a reader would need to verify it." href="note-digest.html"><span>Notes</span><div><h3>Why I start an AI newsletter with two fictional stories</h3><p>It’s eight in the morning. Two headlines in the WeChat preview are identical. You have ten minutes. Do you rewrite the prompt, fetch fresh sources or open the input file?</p></div><i aria-hidden="true">↗</i></a>
 <a class="entry" data-type="guides" data-key="公众号 早报 RSS Hacker News" href="guide-ai-daily-digest.html"><span>Guides</span><div><h3>Build a WeChat newsletter preview from two fictional stories</h3><p>Check a WeChat layout with two mock stories before adding RSS and a model.</p></div><i aria-hidden="true">↗</i></a>
 <a class="entry" data-type="guides" data-key="抖音 产品验证 需求 Douyin" href="guide-douyin-ai-demand-radar.html"><span>Guides</span><div><h3>A creator organized 133 videos. Would anyone use her AI assistant?</h3><p>Design a small trial from a creator’s words and actions.</p></div><i aria-hidden="true">↗</i></a>
 <a class="entry" data-type="guides" data-key="企业 FDE 培训 商业模式" href="guide-ai-creator-business-models.html"><span>Guides</span><div><h3>Should an AI creator sell a course or a workflow pilot?</h3><p>Turn the same meeting notes into two deliverables with different acceptance criteria.</p></div><i aria-hidden="true">↗</i></a>
