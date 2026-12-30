@@ -238,14 +238,14 @@ function handPose(parent,s,gesture){
 }
 const collarGeometry=patch(288,24,(u,v)=>{
  const t=tau*u,p=(v-.25)*tau
- const r=.297+.074*Math.cos(p)+(.004+.003*Math.cos(p))*Math.cos(48*t)
- return [Math.sin(t)*r,1.195+.164*Math.sign(Math.sin(p))*Math.abs(Math.sin(p))**.55-.045*Math.cos(t)+.014*Math.sin(t*2),r*.927*Math.cos(t)-.01]
+ const r=.267+.059*Math.cos(p)+(.004+.003*Math.cos(p))*Math.cos(48*t)
+ return [Math.sin(t)*r,1.125+.108*Math.sign(Math.sin(p))*Math.abs(Math.sin(p))**.55-.041*Math.cos(t)+.009*Math.sin(t*2),r*.927*Math.cos(t)-.01]
 })
 const knit=new T.MeshStandardMaterial({color:0x22212b,roughness:.84})
 const chestMesh=patch(60,30,(u,v)=>{
  const a=tau*u
- const r=.475+.208*v+.018*Math.cos(6.5*v)-.39*Math.pow(v,11)+.008*Math.sin(36*v+1.9*Math.sin(a*2))*Math.exp(-5*v)
- return [r*Math.sin(a),.052+1.079*v,r*(.69-.067*v)*Math.cos(a)]
+ const r=.475+.208*v+.018*Math.cos(6.5*v)-.494*Math.pow(v,12)+.008*Math.sin(36*v+1.9*Math.sin(a*2))*Math.exp(-5*v)
+ return [r*(1.035+.14*v)*Math.sin(a),.052+1.079*v,r*(.71-.053*v)*Math.cos(a)]
 })
 const neckTone=new T.MeshStandardMaterial({map:texture(128,128,c=>{
  const shade=c.createLinearGradient(0,0,0,128)
@@ -254,46 +254,46 @@ const neckTone=new T.MeshStandardMaterial({map:texture(128,128,c=>{
 }),roughness:.9})
 function sweater(torso){
  shape(torso,chestMesh,cloth)
- ball(torso,cloth,0,.1,0,.521,.111,.368)
+ ball(torso,cloth,0,.1,0,.538,.111,.372)
  const neck=patch(48,12,(u,v)=>{
-  const a=u*tau,r=.215+.043*(1-v)**2+.015*v
-  return [r*Math.sin(a),1.18+v*.32,.87*r*Math.cos(a),(.5+Math.sin(a)*.25),v]
+  const a=u*tau,r=.205+.033*(1-v)**2+.004*v
+  return [r*Math.sin(a),1.079+v*.26,.87*r*Math.cos(a),(.5+Math.sin(a)*.25),v]
  })
  shape(torso,neck,neckTone)
- cyl(torso,cloth,0,1.094,0,.244,.209,.289).scale.z=.933
+ cyl(torso,cloth,0,1.063,0,.222,.144,.276).scale.z=.933
  shape(torso,collarGeometry,knit)
 }
 
 function figure(parent,seated){
  const g=group(parent),torso=group(g,0,1.35,0)
- const head=group(torso,0,1.9,0)
+ const head=group(torso,0,1.778,0)
  head.name='portrait';sweater(torso);portrait(head)
  const hands=[]
  for(const s of [-1,1]){
- const arm=group(torso,s*.51,.864,0)
+ const arm=group(torso,s*.599,.857,0)
  if(seated){
  if(s===-1){
- line(arm,cloth,[0,0,0],[-.248,-.191,.098],.168)
- line(arm,cloth,[-.235,-.192,.099],[-.364,-.247,.176],.142)
+ line(arm,cloth,[0,0,0],[-.248,-.191,.098],.182)
+ line(arm,cloth,[-.235,-.192,.099],[-.364,-.247,.176],.153)
  const hand=group(arm,-.355,-.24,.173);hands.push(hand)
  line(hand,cloth,[0,0,0],[0,.331,0],.148);cyl(hand,knit,0,.39,0,.121,.15,.138)
  const palm=handPose(hand,s,'wave');palm.position.set(0,.519,0);palm.rotation.y=-.189
  hand.palm=palm
  }else{
- line(arm,cloth,[0,0,0],[.157,-.267,.133],.169)
- line(arm,cloth,[.157,-.256,.132],[.11,-.46,.392],.137)
+ line(arm,cloth,[0,0,0],[.151,-.267,.133],.185)
+ line(arm,cloth,[.151,-.256,.132],[.049,-.46,.392],.153)
  const hand=handPose(arm,s,'rest')
- hand.position.set(.106,-.514,.509)
+ hand.position.set(.024,-.514,.509)
  hand.rotation.set(1.99,-.17,.12)
- cyl(arm,knit,.11,-.47,.42,.108,.125,.097).rotation.x=-.99
+ cyl(arm,knit,.043,-.47,.42,.108,.125,.097).rotation.set(-.99,0,-.36)
  }
  line(g,black,[.236*s,1.469,.03],[.35*s,1.415,.782],.217)
  line(g,black,[.35*s,1.415,.785],[.36*s,.651,.89],.192)
  }else{
- line(arm,cloth,[0,0,0],[s*.134,-.29,.014],.172)
- line(arm,cloth,[s*.134,-.28,.016],[s*.183,-.718,.06],.145);cyl(arm,knit,s*.186,-.782,.066,.143,.167,.118)
+ line(arm,cloth,[0,0,0],[s*.128,-.29,.014],.185)
+ line(arm,cloth,[s*.128,-.28,.016],[s*.147,-.718,.06],.155);cyl(arm,knit,s*.148,-.782,.066,.144,.176,.118)
  const hand=handPose(arm,-s,'down')
- hand.position.set(s*.184,-.959,.062)
+ hand.position.set(s*.147,-.959,.062)
  hand.rotation.set(3.018,-s*.86,0)
  line(g,black,[.232*s,1.49,0],[.282*s,.374,.015],.216)
  }
@@ -561,7 +561,7 @@ for(let i=0;i<3;i++){
 }
 const dial=el('.daylight'),greet=el('.greet'),extras=el('.stops'),wrapper=el('.hero')
 let night=0,target=0,prev=-1,hello=0,signal=0,signalTime=0
-const deskPins=[['.book-pin',study,[-3.04,4.68,-.5]],['.bot-pin',study,[3.25,3.47,.07]],['.gym-pin',weight,[-.08,.22,.151]],['.greet',office,[-.185,3.181,1.71]]].map(([id,obj,pt])=>({button:el(id),obj,v:new T.Vector3(...pt)}))
+const deskPins=[['.book-pin',study,[-3.04,4.68,-.5]],['.bot-pin',study,[3.25,3.47,.07]],['.gym-pin',weight,[-.08,.22,.151]],['.greet',office,[-.185,3.059,1.71]]].map(([id,obj,pt])=>({button:el(id),obj,v:new T.Vector3(...pt)}))
 const projected=new T.Vector3()
 for (const [i,{button}] of deskPins.entries()){
  function point(){signal=i+1;signalTime=t}
