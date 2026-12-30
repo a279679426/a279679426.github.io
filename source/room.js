@@ -3,14 +3,14 @@ import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 const el=s=>document.querySelector(s),hero=el('.stage'),scanner=el('.person'),motion=matchMedia('(prefers-reduced-motion: reduce)')
 let playing=!motion.matches, pause=el('#pause'),isEn=document.documentElement.lang==='en',running=false,t=0,last=0,before=0,px=0,py=0,mx=0,my=0,sc=0,frame
-const white=0xfff9ef,wood=0xcb9360,black=0x232338,blue=0x243965,orange=0xff812d,skin=0xffba84,hair=0x292337
+const white=0xfff9ef,wood=0xcb9360,black=0x1d2336,blue=0x243965,orange=0xff812d,skin=0xffba84,hair=0x292337
 const mats=new Map(),geo=new Map()
 function material(m){if(m.isMaterial)return m;if(!mats.has(m))mats.set(m,new T.MeshStandardMaterial({color:m,roughness:.71}));return mats.get(m)}
 function add(g,o,x=0,y=0,z=0){g.add(o);o.position.set(x,y,z);return o}
 function group(g,...coords){return add(g,new T.Group(),...coords)}
 function shape(g,geometry,m,...coords){let v=add(g,new T.Mesh(geometry,material(m)),...coords);v.castShadow=v.receiveShadow=true;return v}
 function box(g,m,x,y,z,w,h,d,r=.05){let k=[w,h,d,r].join('-');if(!geo.has(k))geo.set(k,r?new RoundedBoxGeometry(w,h,d,2,Math.min(w/2,h/2,d/2,r)):new T.BoxGeometry(w,h,d));return shape(g,geo.get(k),m,x,y,z)}
-const sphere=new T.SphereGeometry(1,28,20)
+const sphere=new T.SphereGeometry(1,24,16)
 function ball(g,m,x,y,z,w,h=w,d=w){const o=shape(g,sphere,m,x,y,z);o.scale.set(w,h,d);return o}
 function cyl(g,m,x,y,z,r,h,b=r){return shape(g,new T.CylinderGeometry(r,b,h,32),m,x,y,z)}
 function line(g,m,a,b,r){const u=new T.Vector3(...a),v=new T.Vector3(...b),dir=v.clone().sub(u),o=shape(g,new T.CapsuleGeometry(r,dir.length(),6,16),m,...u.lerp(v,.5).toArray());o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());return o}
@@ -36,14 +36,14 @@ function figure(parent,seated){
  ball(head,0xe68768,.755*s,-.106,.078,.065,.09,.025)
  let eye=group(head,.275*s,-.082,.626);eyes.push(eye);eye.rotation.y=s*.31
  ball(eye,0x322127,0,0,.012,.065,.099,.046);ball(eye,0xffffff,.022,.042,.05,.019)
- let ring=shape(head,new T.TorusGeometry(.205,.018,9,40),black,.283*s,-.068,.68);ring.rotation.y=s*.23;ring.scale.y=.87
+ let ring=shape(head,new T.TorusGeometry(.205,.016,9,40),black,.283*s,-.068,.68);ring.rotation.y=s*.23;ring.scale.y=.87
  line(head,black,[.487*s,-.02,.63],[.77*s,.005,.02],.018)
- line(head,hair,[s*.18,.128,.671],[s*.359,.154,.603],.032)
+ line(head,hair,[s*.18,.145,.671],[s*.359,.114,.603],.032)
  ball(head,0xf48b76,s*.443,-.243,.506,.094,.035,.018).rotation.y=s*.67
  ball(head,hair,.650*s,.169,.175,.11,.31,.224).rotation.z=s*.13
  }
  line(head,black,[-.084,-.044,.73],[.084,-.044,.73],.019)
- const smile=shape(head,new T.TorusGeometry(.121,.014,8,28,1.33),0x8e463f,0,-.186,.64);smile.rotation.z=-2.24;smile.rotation.x=-.46
+ const smile=shape(head,new T.TorusGeometry(.125,.017,8,28,1.48),0x8e463f,0,-.186,.64);smile.rotation.z=-2.31;smile.rotation.x=-.46
  for(let i=0;i<7;i++){
  const x=(i-3)*.182;ball(head,hair,x,.514-.052*Math.abs(i-3)+.052*Math.sin(i*5),.405-.055*Math.abs(i-3),.228,.29+.065*Math.cos(i*3),.225).rotation.z=-.45
  }
@@ -52,9 +52,18 @@ function figure(parent,seated){
  for(const s of [-1,1]){
  const arm=group(torso,s*.43,.845,0)
  if(seated){
- line(arm,blue,[0,0,0],[s*.135,-.18,.224],.177)
- line(arm,skin,[s*.125,-.17,.245],[s*.09,-.105,.74],.123)
- const hand=ball(arm,skin,s*.09,-.105,.85,.15,.111,.172);hands.push(hand)
+ if(s===-1){
+ line(arm,blue,[0,0,0],[-.248,-.191,.098],.168)
+ line(arm,skin,[-.235,-.192,.099],[-.364,-.247,.176],.117)
+ const hand=group(arm,-.355,-.24,.173);hands.push(hand)
+ line(hand,skin,[0,0,0],[0,.467,0],.12)
+ const palm=group(hand,0,.562,0);ball(palm,skin,0,0,0,.144,.166,.101)
+ hand.palm=palm
+ }else{
+ line(arm,blue,[0,0,0],[.157,-.267,.133],.169)
+ line(arm,skin,[.157,-.256,.132],[.11,-.497,.465],.124)
+ ball(arm,skin,.091,-.502,.532,.146,.117,.169)
+ }
  line(g,black,[.236*s,1.469,.03],[.35*s,1.415,.782],.217)
  line(g,black,[.35*s,1.415,.785],[.36*s,.651,.89],.192)
  }else{
@@ -71,11 +80,11 @@ function figure(parent,seated){
  }
  return {g,torso,head,hands}
 }
-const office=group(room),coder=figure(office,true);coder.g.position.set(-.28,-.16,1.26);coder.g.rotation.y=Math.PI-.36
+const office=group(room),coder=figure(office,true);coder.g.position.set(-.185,-.139,1.653);coder.g.rotation.y=Math.PI-.36
 const study=group(office,0,0,-.18)
-const floor=shape(office,new T.PlaneGeometry(30,26),new T.ShadowMaterial({opacity:.066}),0,-.025,0);floor.rotation.x=-Math.PI/2;floor.castShadow=false
-for(let i=0;i<5;i++)box(office,[0xd97913,0xffcc4a,0xffa120,0xffcf5b,0xffb337][i],-.095,i*.014,1.41,7.49-i*.72,.07,5.52-i*.7,.033)
-shade(office,0,.107,1.15,5.8,3.75,.49)
+const floor=shape(office,new T.PlaneGeometry(20,20),new T.ShadowMaterial({opacity:.038}),0,-.025,0);floor.rotation.x=-Math.PI/2;floor.castShadow=false
+for(let i=0;i<5;i++)box(office,[0xd97913,0xffcc4a,0xffa120,0xffcf5b,0xffb337][i],-.095,i*.014,1.41,7.15-i*.72,.07,5.09-i*.7,.033)
+shade(office,0,.107,1.15,5.8,3.75,.49);shade(office,0,-.017,1.29,11,8.3,.36);shade(office,-.185,.111,1.653,2.54,2.32,.69)
 for(const x of [-2.28,2.28])for(const z of [-.54,.64]){
  const leg=cyl(study,wood,x,.86,z,.107,1.65,.084);leg.rotation.z=-x*.031;shade(study,x,.116,z,.61,.59)
 }
@@ -102,34 +111,110 @@ const key=group(study,-.135,1.865,.52)
 box(key,0x8797b0,0,0,0,1.35,.08,.424)
 for(let j=0;j<4;j++)for(let i=0;i<13;i++)box(key,i===0&&j===0?orange:0xf6f7ef,(i-6)*.098,.047,(j-1.5)*.097,.087,.04,.077,.009)
 ball(study,0xd6deeb,.745,1.889,.62,.138,.072,.19)
-const chair=group(office,-.28,0,1.37)
+const chair=group(office,-.185,0,1.653)
 box(chair,white,0,1.116,.008,1.121,.197,1.065,.095)
 box(chair,0xfff6ea,0,1.567,.483,1.172,.991,.181,.088).rotation.x=.093
 cyl(chair,0x746c76,0,.638,0,.093,.79)
 for(let i=0;i<5;i++){let s=group(chair);s.rotation.y=i*2*Math.PI/5;line(s,0x746c76,[0,.324,0],[0,.213,.625],.052);ball(s,0x353343,0,.178,.628,.092,.082,.066)}
-// Cork board with an original Shanghai skyline print and pinned notes.
-const board=group(study,-.077,4.407,-1.023)
-box(board,0xe7bb7b,0,0,0,3.365,1.431,.151,.063);box(board,0xb58c68,0,0,.08,3.202,1.266,.021)
-const print=group(board,-.409,0,.11);print.rotation.z=.07
-art(print,0,0,0,1.788,.977,(c,w,h)=>{
- c.fillStyle='#86c7e4';c.fillRect(0,0,w,h);c.fillStyle='#ffdc85';c.beginPath();c.arc(421,91,61,0,7);c.fill()
- for(let i=0;i<20;i++){c.fillStyle=i%2?'#5079a0':'#608db2';c.fillRect(i*31,145+(Math.cos(i*35)*51),30,200)}
- c.fillStyle='#30517e';c.fillRect(0,249,w,100);c.fillRect(311,55,27,230);c.fillRect(363,102,27,172);c.fillRect(309,38,9,32);c.fillRect(167,19,7,253)
- for(let y of [100,182]){c.beginPath();c.fillStyle='#df6259';c.arc(170,y,y==100?22:31,0,7);c.fill()}
- c.fillStyle='#fff';c.font='bold 24px monospace';c.fillText('SHANGHAI',420,298)
-})
-const note=group(board,1.031,-.051,.125);note.rotation.z=-.142
-box(note,0xffedaa,0,0,0,.72,.77,.027,.01)
-art(note,0,0,.02,.638,.622,(c,w,h)=>{c.fillStyle='#514d66';c.font='bold 148px monospace';c.fillText('AI +',120,236);c.fillText('GYM',144,425)})
-for(const x of [-1.091,.953]){cyl(board,0xeb5842,x,.365,.173,.052,.116).rotation.x=1.57;ball(board,0xff6044,x,.367,.239,.084,.084,.058)}
+// Layers of the miniature skyline are staggered in depth, like a carved shadow box.
+const variable=[]
+function pigment(day,night,lit=false){
+ const m=lit?new T.MeshBasicMaterial():new T.MeshStandardMaterial({roughness:.74})
+ m.color.set(day)
+ variable.push({m,a:new T.Color(day),b:new T.Color(night)})
+ return m
+}
+function tile(g,x,y,z,w,h,d,r,m){
+ const path=new T.Shape(),a=-w/2,b=-h/2
+ path.moveTo(a+r,b);path.lineTo(-a-r,b);path.quadraticCurveTo(-a,b,-a,b+r)
+ path.lineTo(-a,-b-r);path.quadraticCurveTo(-a,-b,-a-r,-b)
+ path.lineTo(a+r,-b);path.quadraticCurveTo(a,-b,a,-b-r)
+ path.lineTo(a,b+r);path.quadraticCurveTo(a,b,a+r,b)
+ return shape(g,new T.ExtrudeGeometry(path,{depth:d,bevelThickness:.024,bevelSize:.024,bevelSegments:3,curveSegments:8}),m,x,y,z)
+}
+const view=group(study,.42,4.52,-1.47)
+const porcelain=pigment(0xfff7de,0xa5b5d9)
+tile(view,0,0,-.24,4.73,2.18,.22,.38,0xd29a63)
+tile(view,0,0,-.085,4.62,2.08,.18,.34,porcelain)
+const sky=pigment(0x7ecff9,0x112b68,true)
+const glass=tile(view,0,0,.096,4.37,1.83,.04,.246,sky)
+glass.castShadow=false
+const glowSun=pigment(0xffdb66,0xffefb8,true)
+const sunOrb=ball(view,glowSun,-1.56,.421,.217,.318,.318,.092)
+const lunar=group(view,-1.54,.388,.319)
+for (const [x,y,r] of [[.095,.067,.053],[-.084,-.104,.037],[.141,-.081,.023]])ball(lunar,new T.MeshBasicMaterial({color:0xf9ce84}),x,y,0,r,r,.019)
+const clouds=[]
+const silver=pigment(0xfafcff,0x678fcb)
+for(const [cx,cy,k] of [[-1.21,.205,.88],[.997,.457,.77],[-.78,.56,.48]]){
+ const cloud=group(view,cx,cy,.287)
+ cloud.scale.setScalar(k)
+ for(const [x,y,r] of [[-.226,-.024,.128],[-.047,.026,.194],[.141,-.006,.155],[.281,-.042,.091]])ball(cloud,silver,x,y,0,r,r,.087)
+ ball(cloud,silver,0,-.054,.013,.362,.086,.09)
+ clouds.push([cloud,cx])
+}
+const stars=group(view),lit=new T.MeshBasicMaterial({color:0xfffac2})
+for(const [x,y,s] of [[-1.89,.27,.032],[-1.03,.55,.06],[-.77,.37,.033],[.44,.47,.05],[1.635,.55,.042],[1.867,.32,.06],[-.109,.49,.029],[.532,.695,.022],[-.68,.726,.026],[-1.793,-.03,.022]]){
+ ball(stars,lit,x,y,.236,s*.38,s,.013)
+ ball(stars,lit,x,y,.236,s*.83,s*.33,.013)
+}
+const buildings=[pigment(0x4587b4,0x325398),pigment(0x569ec6,0x22397b),pigment(0x91c7dc,0x4274a8)]
+const lamps=pigment(0xb3e2f6,0xffb557,true)
+const neon=pigment(0x4070a2,0x64cfee,true)
+const lights=group(view)
+for(let i=0;i<16;i++){
+ let h=.32+.35*(.5+.45*Math.cos(i*16)),x=i*.25-1.875
+ box(view,buildings[(i*7)%3],x,h*.5-.89,.269,.234,h,.173,.022)
+ for(let j=0;j<3;j++)if((i+j)%3!==2)box(lights,lamps,x,h-.98-j*.083,.36,.118,.027,.012,0)
+}
+// Oriental Pearl Tower, World Financial Center and twisting Shanghai Tower
+const pearl=group(view,-.364,-.904,.479),red=pigment(0xe65756,0xff7f96,true)
+const structure=pigment(0xf3f1df,0x8f97de)
+for(let i of [-1,1])line(pearl,structure,[i*.198,0,0],[0,.673,0],.039)
+cyl(pearl,structure,0,.66,0,.048,1.26,.073)
+cyl(pearl,red,0,1.368,0,.012,.562,.023)
+for(const [y,r] of [[.492,.171],[1.102,.113],[1.395,.055]]){
+ ball(pearl,red,0,y,0,r,r,r)
+ cyl(pearl,structure,0,y,0,r*1.015,.028)
+}
+const tower=group(view,1.128,-.899,.412)
+for(let i=0;i<9;i++){
+ const w=.327-.0135*i
+ const floor=box(tower,buildings[0],0,.076+i*.142,0,w,.15,w*.72,.025)
+ floor.rotation.y=i*.138
+ if(i%2===0)box(tower,lamps,0,.114+i*.142,0,w+.009,.022,w*.72+.01,.009).rotation.y=i*.138
+}
+box(view,buildings[1],.598,-.397,.485,.304,.974,.2,.021)
+box(view,neon,.598,-.054,.596,.197,.126,.018,.011)
+box(view,buildings[1],1.53,-.474,.408,.219,.794,.196,.024)
+box(view,buildings[2],1.53,-.037,.404,.142,.176,.157,.017)
+box(view,0xeab574,0,-.981,.324,4.791,.149,.774,.072)
+box(view,porcelain,0,-.911,.315,4.746,.054,.75,.024)
+view.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}})
+// The light spill follows the physical day/night switch.
+const sunKey=room.children[1],rim=room.children[2],ambient=room.children[0]
+const lamp=add(room,new T.PointLight(0xffbb6b,0,7,1.6),2.16,4.08,2.49)
+const screenGlow=add(room,new T.PointLight(0x86baff,0,5,1.6),-1,3.12,.61)
+function lighting(n){
+ variable.forEach(({a,b,m})=>m.color.lerpColors(a,b,n))
+ sunKey.intensity=2.06-1.51*n
+ ambient.intensity=1.72-.87*n
+ rim.intensity=1.16+1.68*n
+ rim.color.set(0xc6dfff).lerp(cool,n)
+ ambient.color.set(0xfff8ff).lerp(cool,n)
+ lamp.intensity=n*6.2
+ screenGlow.intensity=n*2.2
+ stars.visible=lunar.visible=n>.6
+ sunOrb.position.y=.433-.185*Math.sin(Math.PI*n)
+}
+const cool=new T.Color(0x8aa1ff)
 // Bookshelf, cactus, coffee cup and kettlebell.
 function cactus(g,x,y,z){cyl(g,white,x,y+.159,z,.21,.316,.143);line(g,0x62b96d,[x,y+.248,z],[x,y+.663,z],.101);line(g,0x8acd57,[x-.126,y+.437,z],[x-.177,y+.557,z],.069);line(g,0x8acd57,[x+.13,y+.405,z],[x+.15,y+.481,z],.063)}
-box(study,0xe2b377,-2.746,4.04,-.73,1.41,.126,.573)
+box(study,0xe2b377,-2.83,4.04,-.73,1.41,.126,.573)
 for(let i=0;i<4;i++)box(study,[blue,0x87badf,orange,0xf4ce57][i],-3.241+i*.154,4.446,-.71,.139,.66+.081*Math.sin(i*4),.362,.026)
 cactus(study,-2.398,4.09,-.69)
-cyl(study,orange,-2.088,2.02,.357,.167,.36,.161);cyl(study,0x5d3627,-2.088,2.201,.357,.144,.012)
-shape(study,new T.TorusGeometry(.095,.031,9,30),orange,-2.266,2.013,.364)
-const bell=group(study,2.276,1.812,.361);ball(bell,blue,0,.196,0,.236,.223,.221)
+cyl(study,orange,-2.219,2.02,.123,.167,.36,.161);cyl(study,0x5d3627,-2.219,2.201,.123,.144,.012)
+shape(study,new T.TorusGeometry(.095,.031,9,30),orange,-2.397,2.013,.13)
+const bell=group(study,2.071,1.83,.489);ball(bell,blue,0,.196,0,.236,.223,.221)
 shape(bell,new T.TorusGeometry(.142,.048,10,32),blue,0,.394,0)
 art(bell,.012,.201,.224,.245,.155,(c,w,h)=>{c.fillStyle='#fff';c.font='bold 334px monospace';c.fillText('16',80,303)})
 // Potted plant and a pair of weights.
@@ -145,6 +230,43 @@ const weight=group(office,-2.367,.353,1.834);weight.rotation.y=.418
 line(weight,0xadb3c5,[-.452,0,0],[.452,0,0],.079)
 for(let s of [-1,1]){cyl(weight,0x38394c,s*.356,0,0,.242,.281).rotation.z=1.57;cyl(weight,orange,s*.49,0,0,.167,.038).rotation.z=1.57}
 shade(weight,0,-.248,0,1.74,.715,.64)
+// Companion hovering next to the right monitor.
+shade(study,2.071,1.823,.489,.68,.64,.61);shade(study,-2.219,1.823,.123,.64,.58,.48)
+const bot=group(study,2.871,3.114,.022)
+const ivory=0xfff9ed,teal=new T.MeshBasicMaterial({color:0x59fbe3})
+const visor=0x132442
+box(bot,ivory,0,.031,0,.846,.631,.562,.239)
+box(bot,visor,0,.019,.189,.736,.484,.285,.141)
+cyl(bot,orange,0,.433,0,.022,.23)
+ball(bot,orange,0,.568,0,.086)
+const wings=[],leds=[]
+for(const s of [-1,1]){
+ ball(bot,orange,.394*s,.042,0,.085,.138,.154)
+ leds.push(ball(bot,teal,.147*s,.044,.337,.044,.081,.023))
+ let fin=group(bot,.2*s,-.279,0)
+ ball(fin,ivory,.084*s,-.052,.003,.092,.148,.086)
+ wings.push(fin)
+}
+ball(bot,ivory,0,-.296,0,.229,.197,.19)
+ball(bot,orange,0,-.37,.153,.046)
+shape(bot,new T.TorusGeometry(.054,.011,8,25,1.95),teal,0,-.053,.337).rotation.z=-2.55
+const lift=group(bot,0,-.553,0)
+for(let i=0;i<2;i++)shape(lift,new T.TorusGeometry(.122-i*.038,.013,8,25),teal,0,-i*.068,0).rotation.x=1.57
+const beacon=shade(study,2.531,1.832,.055,.74,.48)
+const coffee=group(study,-2.219,2.201,.123)
+const vapor=[]
+for(let i=0;i<3;i++){
+ const m=new T.MeshBasicMaterial({color:0xfffef2,transparent:true,opacity:.5,depthWrite:false})
+ const cloud=ball(coffee,m,0,0,0,1)
+ cloud.castShadow=false;vapor.push(cloud)
+}
+const fingers=group(coder.hands[0].palm,0,0,0)
+for(let i=0;i<3;i++){
+ const p=ball(fingers,skin,(i-1)*.077,.143-(i!==1?.028:0),.004,.043,.11,.048)
+ p.rotation.z=(1-i)*.18
+}
+ball(fingers,skin,.115,.013,.012,.067,.079,.074)
+
 // Scanning portrait
 const stand=figure(lab,false)
 const platform=group(lab,0,-.132,0)
@@ -166,63 +288,190 @@ const clipped=new Map()
 stand.g.traverse(o=>{if(o.isMesh){if(!clipped.has(o.material)){let m=o.material.clone();m.clippingPlanes=[plane];clipped.set(o.material,m)}o.material=clipped.get(o.material)}})
 const bar=shape(lab,new T.TorusGeometry(1.115,.016,8,64),light,0,0,0);bar.rotation.x=1.57
 
+// Draw repeated static pieces like keycaps, landmark windows and leaves in batches.
+// Moving parts and the scan figure keep their individual transforms.
+function batch(root,ignore=[]){
+ const sets=new Map()
+ root.updateWorldMatrix(true,true)
+ const inverse=root.matrixWorld.clone().invert()
+ function collect(node){
+  if(ignore.includes(node))return
+  if(node.isMesh&&!node.material.transparent){
+   const k=node.geometry.uuid+node.material.uuid+node.castShadow+node.receiveShadow
+   if(!sets.has(k))sets.set(k,[])
+   sets.get(k).push(node)
+  }
+  node.children.forEach(collect)
+ }
+ collect(root)
+ for(const parts of sets.values()){
+  if(parts.length<3)continue
+  const o=parts[0],instances=new T.InstancedMesh(o.geometry,o.material,parts.length)
+  instances.castShadow=o.castShadow;instances.receiveShadow=o.receiveShadow
+  parts.forEach((item,index)=>{
+   instances.setMatrixAt(index,new T.Matrix4().multiplyMatrices(inverse,item.matrixWorld))
+   item.removeFromParent()
+  })
+  root.add(instances)
+ }
+}
+batch(office,[...clouds.map(([obj])=>obj),stars,lunar,sunOrb,bot,coder.g,chair,weight])
+batch(stars);batch(coder.head,eyes)
+// Graduated scanner dial in the same world space as the hologram.
+const dialBase=group(lab,0,-.069,0)
+const track=new T.MeshBasicMaterial({color:0x5bdeff,transparent:true,opacity:.36,depthWrite:false})
+const dots=group(dialBase)
+for(const radius of [1.416,1.562]){
+ const curve=shape(dialBase,new T.TorusGeometry(radius,.006,5,100),track)
+ curve.rotation.x=Math.PI/2
+}
+const knots=new T.InstancedMesh(new T.BoxGeometry(.014,.014,.094),light,72),temp=new T.Object3D()
+for(let i=0;i<72;i++){
+ const angle=i*Math.PI/36
+ temp.position.set(Math.sin(angle)*1.48,0,Math.cos(angle)*1.48)
+ temp.rotation.y=angle
+ temp.scale.z=i%6===0?1:.41
+ temp.updateMatrix();knots.setMatrixAt(i,temp.matrix)
+}
+dots.add(knots)
+const orbits=group(lab)
+for(let i=0;i<3;i++){
+ const ring=group(orbits);ring.rotation.y=i*2.0944
+ const cube=shape(ring,new T.OctahedronGeometry(.061),light,1.26,0,0)
+ cube.scale.y=1.46
+}
+const dial=el('.daylight'),greet=el('.greet'),extras=el('.stops'),wrapper=el('.hero')
+let night=0,target=0,prev=-1,hello=0,signal=0,signalTime=0
+const deskPins=[['.book-pin',study,[-3.04,4.68,-.5]],['.bot-pin',study,[3.25,3.47,.07]],['.gym-pin',weight,[-.08,.22,.151]],['.greet',office,[-.185,3.08,1.71]]].map(([id,obj,pt])=>({button:el(id),obj,v:new T.Vector3(...pt)}))
+const projected=new T.Vector3()
+for (const [i,{button}] of deskPins.entries()){
+ function point(){signal=i+1;signalTime=t}
+ function away(){signal=0}
+ button.addEventListener('pointerenter',point);button.addEventListener('focus',point)
+ button.addEventListener('pointerleave',away);button.addEventListener('blur',away)
+}
+const ratio=()=>Math.min(devicePixelRatio,innerWidth<=760?1.65:1.4,1900/hero.clientWidth)
 function setup(div,scene,labMode){
  const r=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:false})
  r.localClippingEnabled=labMode;r.shadowMap.enabled=!labMode;r.shadowMap.type=T.PCFSoftShadowMap
  let cam=new T.OrthographicCamera(-1,1,1,-1,.1,72)
  r.domElement.setAttribute('aria-hidden','true')
  div.append(r.domElement)
- function resize(){let w=div.clientWidth,h=div.clientHeight,asp=w/h;if(!w||!h)return
- r.setPixelRatio(Math.min(devicePixelRatio,1.65));r.setSize(w,h,false)
- let height=labMode?Math.max(5.25,3.4/asp):Math.max(6.99,(innerWidth<=760?6.48:10.95)/asp)
+ let w,h,height
+ function resize(){w=div.clientWidth;h=div.clientHeight;let asp=w/h;if(!w||!h)return
+ r.setPixelRatio(ratio());r.setSize(w,h,false)
+ height=labMode?Math.max(5.25,3.4/asp):Math.max(innerWidth<=760?8.69:8.64,(innerWidth<=760?8.95:11.56)/asp)
  Object.assign(cam,{top:height/2,bottom:-height/2,right:height*asp/2,left:-height*asp/2});cam.updateProjectionMatrix()
  if(labMode){cam.position.set(.6,3.8,10);cam.lookAt(0,1.945,0)}
- else{cam.position.set(5.14,7.44,11.35);cam.lookAt(innerWidth<=760?-.18:-.64,2.52,.26)}
+ else{cam.position.set(4.72,7.36,12.65);cam.lookAt(innerWidth<=760?-.21:-.96,2.52,.38)}
  }
  resize()
- let state={draw(){if(r.getContext().isContextLost())return;r.render(scene,cam);div.classList.add('ready')},resize}
- r.domElement.addEventListener('webglcontextlost',()=>{div.classList.remove('ready');playing=false;pause.hidden=true})
+ let state={draw(){
+  if(r.getContext().isContextLost())return
+  r.render(scene,cam)
+  if(!labMode){
+   for(const {button,obj,v} of deskPins){
+    projected.copy(v).applyMatrix4(obj.matrixWorld).project(cam)
+    button.style.transform='translate3d('+((projected.x+1)*w/2).toFixed(0)+'px,'+((1-projected.y)*h/2).toFixed(0)+'px,0) translate(-50%,-50%)'
+   }
+   greet.style.width=greet.style.height=1.63*h/height+'px'
+   extras.hidden=dial.hidden=false
+  }
+  div.classList.add('ready')
+ },resize}
+ r.domElement.addEventListener('webglcontextlost',e=>{
+  e.preventDefault();div.classList.remove('ready')
+  if(!labMode){roomLost=true;extras.hidden=true;target=night>=.5?1:0;theme()}
+ })
+ r.domElement.addEventListener('webglcontextrestored',()=>{resize();if(!labMode){roomLost=false;theme()}start()})
  return state
 }
-let a,b
+let a,b,skipLab=false,roomLost=false
+function theme(){
+ wrapper.classList.toggle('evening',!!target)
+ document.body.classList.toggle('night-studio',!!target)
+ dial.setAttribute('aria-pressed',String(!!target))
+ dial.title=target?(isEn?'Switch to daylight':'切换到白天'):(isEn?'Switch to night':'切换到夜晚')
+}
+function pose(){
+ if(night!==prev){lighting(night);prev=night}
+ const wave=Math.max(0,1-(t-hello)/2.65),greeting=playing?Math.min(wave*5,1):0
+ const lean=playing&&signal===4?.036:0
+ office.rotation.y=mx*.16-.04;office.rotation.x=my*.042
+ coder.g.rotation.y=1.04+Math.sin(t*.54)*.044
+ chair.rotation.y=coder.g.rotation.y-Math.PI
+ coder.torso.rotation.y=-.397+.051*mx
+ coder.torso.position.y=1.35+.023*Math.sin(t*2.22)+lean
+ coder.head.rotation.set(-.164+.052*Math.sin(t*1.17)+my*.108,-.325+.088*Math.cos(t*.72)+mx*.294,-.059+greeting*.083*Math.cos(t*5))
+ coder.hands[0].rotation.z=.418+greeting*.341*Math.sin((t-hello)*9.12)+.05*Math.sin(t*2.52)
+ coder.hands[0].rotation.x=.175-.09*greeting
+ const hover=playing&&signal===2
+ bot.rotation.y=.095+Math.sin(t*.87)*.32+.24*mx
+ bot.rotation.z=.073*Math.sin(2.73*t)
+ bot.position.y=2.952+.064*Math.sin(t*2.416)+(hover?.076*Math.sin(Math.min(1,(t-signalTime)*4)*1.57):0)
+ bot.rotation.x=-.16+Math.cos(t*1.54)*.079
+ leds.forEach(led=>{led.scale.y=t%3.2>3.09?.015:.08})
+ wings.forEach((o,i)=>o.rotation.z=(i?1:-1)*(.46+.21*Math.sin(t*4.23)+(hover?.54:0)))
+ lift.scale.setScalar(.81+.184*Math.cos(t*4.21))
+ beacon.material.opacity=.38-.17*Math.sin(t*2.416)
+ clouds.forEach(([obj,x],i)=>{obj.position.x=x+.108*Math.sin(t*.43+i*3)})
+ weight.rotation.z=playing&&signal===3?.136*Math.sin((t-signalTime)*7):0
+ vapor.forEach((o,i)=>{const v=(t*.56+i/3)%1
+  o.position.set(Math.sin(7*v+i)*.058,.027+v*.46,0)
+  o.scale.set(.046*v+.027,.042+.043*v,.037);o.material.opacity=.36*Math.sin(v*Math.PI)})
+}
 function draw(now){
  running=false
- if(now-last<30&&playing){start();return}
+ if(document.hidden||document.querySelector('dialog[open]'))return
+ if(now-last<31&&playing){start();return}
  const dt=Math.min(70,now-last);last=now
  if(playing)t+=dt*.001
  const bounds=el('#about').getBoundingClientRect()
  const top=hero.getBoundingClientRect().bottom>0
  const next=bounds.top<innerHeight&&bounds.bottom>0
  if(top||next){
- mx+=(px-mx)*.085;my+=(py-my)*.085
- const blink=playing&&t%4.36<.107?.12:1
+ if(playing){mx+=(px-mx)*.116;my+=(py-my)*.116;if(Math.abs(px-mx)<.003)mx=px;if(Math.abs(py-my)<.003)my=py}
+ const blink=playing&&(t+.8)%4.36<.1?.12:1
  eyes.forEach(e=>e.scale.y=blink)
- if(top){
- office.rotation.y=mx*.116-.026;office.rotation.x=my*.034
- coder.head.rotation.y=-.38+.24*Math.sin(t*.81)+.23*mx
- coder.head.rotation.x=.03+.042*Math.sin(t*1.08)
- coder.torso.position.y=1.35+.013*Math.sin(t*2.3)
- coder.hands.forEach((v,i)=>v.position.y=-.095+.028*Math.sin(t*10+i*3))
- a.draw()}
- if(next){
+ if(top&&a&&!roomLost){
+ night=playing?night+(target-night)*(1-Math.exp(-dt*.008)):target
+ if(Math.abs(night-target)<.004)night=target
+ pose();a.draw()}
+ if(next&&a&&!skipLab){
+ try{
  if(!b)b=setup(scanner,lab,true)
  let step=Math.min(1,Math.max(0,(innerHeight*.04-bounds.top)/Math.max(1,bounds.height-innerHeight)))
- const s=motion.matches&&!playing?.36:step
+ const s=playing&&bounds.height>innerHeight+2?step:.36
  scan.value=4.2*s;plane.constant=-scan.value;bar.position.y=scan.value;bar.visible=s>.01&&s<.99
  stand.g.rotation.y=duplicate.rotation.y=.28*Math.sin(t*.77)+mx*.21
  el('#percent').textContent=String(Math.round(s*100)).padStart(3,'0')
- b.draw()}
- if(playing)start()
+ dots.rotation.y=t*.16;orbits.visible=bar.visible
+ orbits.rotation.y=t*1.16;orbits.position.y=scan.value
+ b.draw()
+ }catch{skipLab=true;scanner.classList.remove('ready')}
+ }
+ if(playing&&a&&((top&&!roomLost)||(next&&!skipLab)))start()
  }
 }
-function start(){if(!running){running=true;frame=requestAnimationFrame(draw)}}
+function start(){if(!running&&!document.hidden){running=true;frame=requestAnimationFrame(draw)}}
 function button(){document.body.classList.toggle('paused',!playing);pause.setAttribute('aria-pressed',String(!playing));pause.setAttribute('aria-label',playing?(isEn?'Pause motion':'暂停动画'):(isEn?'Play motion':'播放动画'))}
+motion.addEventListener('change',()=>{playing=!motion.matches;button();start()})
+pause.addEventListener('click',()=>{playing=!playing;button();start()});pause.hidden=false
+button()
+dial.addEventListener('click',()=>{target=1-target;theme();if(a)start()})
 try{
- if(motion.matches)playing=false
  if(!window.WebGL2RenderingContext) throw new Error('WebGL 2 unavailable')
  a=setup(hero,room,false)
  addEventListener('pointermove',e=>{if(playing){px=e.clientX/innerWidth*2-1;py=e.clientY/innerHeight*2-1}},{passive:true})
+ greet.addEventListener('click',()=>{
+  hello=t
+  greet.classList.add('hi')
+  clearTimeout(greet.timer);greet.timer=setTimeout(()=>greet.classList.remove('hi'),1900)
+  start()
+ })
+
  addEventListener('scroll',start,{passive:true});addEventListener('resize',()=>{a.resize();b?.resize();start()})
- pause.addEventListener('click',()=>{playing=!playing;button();start()});pause.hidden=false
- button();start()
-}catch(err){pause.hidden=true;console.warn('Static studio preview enabled.')}
+ document.addEventListener('visibilitychange',start)
+ document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',start))
+ theme();start()
+}catch(err){dial.hidden=false;theme();console.warn('Static studio preview enabled.')}

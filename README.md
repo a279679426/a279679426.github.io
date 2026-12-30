@@ -6,11 +6,21 @@
 
 I’m Blake Zheng, a founder and hands-on AI coach in Shanghai. I work with people one-on-one to build AI tools they can use and adapt independently.
 
+## 上海工作室 / Shanghai studio
+
+点击上海时间旁的开关切换昼夜。点一下 Blake 可以打招呼，书架、机器人和哑铃旁的橙色圆点分别通往经验、项目和健身。项目右上角的放大镜可以打开原图，支持键盘左右键切换。
+
+Use the switch next to Shanghai time to change the light. Tap Blake to say hello. The orange dots beside the books, robot and dumbbell lead to field notes, projects and fitness. Open a project screenshot with the magnifier and browse with the arrow keys.
+
+右上角可以暂停动画。浏览器不支持 WebGL 2 时会显示预先渲染的工作室，仍可通过导航访问各个板块。
+
+Pause motion in the top bar. Browsers without WebGL 2 show a still render of the same studio. All sections remain available from the navigation.
+
 ## Local preview
 
 Serve the static files with `python3 -m http.server 8080 --bind 127.0.0.1` and open http://127.0.0.1:8080/ in your browser.
 
-The WebGL scene is an original Three.js model of Blake’s workspace. Visual inspiration from [David Heckhoff](https://david-hckh.com/). Three.js, Outfit and Space Mono license notices are in the assets directory.
+The WebGL scene is an original Three.js model of Blake’s workspace. Three.js, Outfit and Space Mono license notices are in the assets directory.
 
 ## Scene source
 
