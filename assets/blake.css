@@ -309,3 +309,64 @@ dialog .zoom{width:auto;color:var(--navy);font-size:15px;font-weight:700}
  #bio{scroll-margin-top:-78px;padding-top:88px}
  #competitions span{word-break:normal}
 }
+/* One-on-one coaching */
+.coaching{display:grid;grid-template-columns:39% 1fr;gap:26px 8%;align-items:start;grid-template-rows:auto 1fr;padding:clamp(48px,5.4vw,82px) 0;border-bottom:1.5px solid #d9cdbb;margin-bottom:clamp(30px,4vw,62px);scroll-margin-top:-22px}
+.coaching h2{font-size:clamp(37px,4.2vw,62px);margin:5px 0 18px}
+.service-copy p{font-size:clamp(18px,1.4vw,21px);line-height:1.65;color:#453b32}
+.cases-ai{grid-area:1/2/3/3}
+.cases-ai summary{display:grid;grid-template-columns:2ch minmax(0,1fr) auto;gap:18px;font-size:clamp(18px,1.5vw,22px);line-height:1.45;text-wrap:pretty}
+.cases-ai summary span{font:700 15px var(--mono);color:var(--navy)}
+.cases-ai details div{padding:0 26px 26px 37px}
+.cases-ai p+p{margin-top:12px}
+.cases-ai .under{margin-top:16px;color:var(--navy);font-size:16px;padding-block:5px}
+.cases-ai strong{font-size:.94em;margin-right:.3em;color:#823c0a}
+.coaching p,.methods p{color:#51473e}
+.service-start h3{font-size:22px;margin-bottom:10px}
+.service-start p{font-size:16px}
+.consult{display:flex;align-items:center;flex-wrap:wrap;gap:10px 22px;margin:20px 0 12px}
+.consult .pill{padding:16px 22px;font-size:17px}
+.copy-brief{padding:10px 0;font-size:16px}
+.service-start small,.copy-status,.plan-link span{display:block;color:#665645;font-size:14px;line-height:1.6}
+.copy-status:not(:empty){margin-top:7px;color:var(--navy);font-weight:700}
+.brief-fallback{display:block;margin-top:10px;font-size:15px}
+.brief-fallback textarea{background:#fffbf4;color:var(--ink);border:1px solid #a48b68;border-radius:6px;display:block;width:100%;font:inherit;padding:10px;resize:vertical}
+.methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7%;margin-top:40px}
+.methods article{border-top:1.5px solid #cdbda9;padding-top:26px}
+.methods span{display:block;color:var(--navy);font:700 16px/1.5 var(--type)}
+.methods h3{margin:8px 0 16px;line-height:1.3}
+.methods p+p{margin-top:13px}
+.plan-link{display:flex;align-items:center;gap:10px 24px;flex-wrap:wrap;margin-top:30px}
+.plan-link .under{margin:0}
+#training{scroll-margin-top:-42px}
+#nav.over-coaching{background:var(--paper)}
+@media(min-width:761px) and (max-width:1280px){nav{left:44%;font-size:14px}nav a{padding:10px 14px}}
+@media(min-width:761px) and (max-width:1100px){nav{left:41%;font-size:13px}nav a{padding-inline:11px}.controls{gap:6px}.collab{padding-inline:16px}}
+@media(min-width:761px) and (max-width:950px){nav{left:39%}nav a,:lang(en) nav a{padding:10px 8px}.controls>*:not(.collab){width:36px;height:36px}.collab{font-size:13px;height:37px;padding-inline:12px}.coaching{grid-template-columns:40% 1fr;column-gap:6%}.cases-ai details div{padding:0 0 22px}}
+@media(max-width:760px){
+ .coaching{display:flex;flex-direction:column;gap:26px;padding:16px 0 44px;scroll-margin-top:0;margin-bottom:22px}
+ .coaching>*{width:100%}
+ .coaching h2{margin:0 0 12px}
+ .cases-ai summary{gap:10px;font-size:17px;padding-block:16px}
+ .cases-ai summary span{font-size:13px}
+ .cases-ai details div{padding:0 0 18px}
+ .cases-ai p,.methods p{font-size:16px}
+ .consult{gap:4px 16px}
+ .consult .pill{font-size:15px;padding:15px 17px}
+ .copy-brief{font-size:15px}
+ .methods{grid-template-columns:1fr;gap:26px;margin-top:24px}
+ .methods article{padding-top:22px}
+ .plan-link{display:grid;justify-items:start}
+ #training{scroll-margin-top:-38px}
+}
+.quick-start{display:none}
+@media(min-width:761px) and (max-width:1080px){
+ #links{position:static;transform:none}
+}
+@media(min-width:761px) and (max-width:840px){
+ #nav{padding-inline:14px}
+ #links a{padding-inline:7px}
+}
+@media(max-width:760px){
+ .quick-start{display:inline-block;margin-top:12px;color:var(--navy);font-size:16px}
+ #training{scroll-margin-top:-78px;padding-top:92px}
+}

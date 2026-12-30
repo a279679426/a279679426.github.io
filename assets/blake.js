@@ -10,6 +10,8 @@
   topbar.classList.toggle('dark',box.top<=38&&box.bottom>38)
   const honors=$('#honors').getBoundingClientRect()
   topbar.classList.toggle('over-honors',honors.top<=90&&honors.bottom>=0)
+  const coaching=$('#coaching')?.getBoundingClientRect()
+  topbar.classList.toggle('over-coaching',!!coaching && coaching.top<=90 && coaching.bottom>0)
   const line=innerHeight*.29
   anchors.forEach((a,i)=>{let r=sections[i].getBoundingClientRect();a.classList.toggle('on',r.top<=line&&r.bottom>line||i===0&&$('#bio').getBoundingClientRect().top<=line&&$('#bio').getBoundingClientRect().bottom>line)})
  }
@@ -50,4 +52,30 @@
  $('.prev').onclick=()=>change(current-1)
  light.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')change(current-1);if(e.key==='ArrowRight')change(current+1)})
  light.addEventListener('click',e=>{if(e.target===light)light.close()})
+})()
+;(()=>{
+ const section=document.getElementById('coaching')
+ if(!section)return
+ const button=section.querySelector('.copy-brief'),fallback=section.querySelector('.brief-fallback'),field=fallback.querySelector('textarea'),message=section.querySelector('.copy-status')
+ const en=document.documentElement.lang==='en'
+ button.hidden=false
+ button.addEventListener('click',async()=>{
+  try{
+   await navigator.clipboard.writeText(field.value)
+   message.textContent=en?'Brief copied. Fill in your own details before sharing.':'模板已复制，填好后再分享。'
+   fallback.hidden=true
+  }catch{
+   message.textContent=''
+   fallback.hidden=false
+   field.focus()
+   field.select()
+  }
+ })
+ const lang=document.querySelector('.lang')
+ const base=lang.getAttribute('href')
+ function keepSection(){
+  lang.setAttribute('href',base+(['#coaching','#start-coaching','#training','#contact'].includes(location.hash)?location.hash:''))
+ }
+ keepSection()
+ window.addEventListener('hashchange',keepSection)
 })()
