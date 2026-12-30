@@ -217,7 +217,7 @@ body:has(dialog[open]){overflow:hidden}
 .recognition{border-top:1.5px solid #d9cdbb;padding:32px 0 42px}
 .recognition:last-child{padding-bottom:0}
 .recognition h4{font:800 19px/1.35 var(--type);margin:0 0 12px;color:var(--navy)}
-#competitions li::marker,.recognition li::marker,.scholarships li::marker{color:#a44711}
+.recognition li::marker{color:#a44711}
 .credentials{display:grid;margin-top:28px}
 .credentials{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 24px;align-items:start}
 .certificate{text-align:left;cursor:zoom-in;color:#594e43;font-size:14px;line-height:1.55;width:100%}
@@ -283,3 +283,29 @@ dialog .zoom{width:auto;color:var(--navy);font-size:15px;font-weight:700}
 .fresh.topics i{font:700 13px/1.4 var(--type);color:var(--navy);white-space:nowrap}
 @media(min-width:761px) and (max-width:1100px){.bookshelf{gap:5%;grid-template-columns:2fr 3.5fr}}
 @media(max-width:550px){.bookshelf .fresh.topics{column-gap:16px}.fresh.topics>a{align-items:flex-start;flex-direction:column;padding:13px 0}}
+.portrait img{aspect-ratio:4/5}
+#competitions{display:block}
+#competitions ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(7,auto);grid-auto-flow:column;column-gap:clamp(28px,5vw,78px);padding:0;margin-top:20px;list-style:none}
+#competitions li{margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:1em;padding:12px 0;line-height:1.45;color:#423a34;border-top:1px solid #ded3c3}
+#competitions strong{flex:none;color:var(--navy);font:700 .88em/1.5 var(--type);white-space:nowrap}
+@media(max-width:960px){
+ #competitions li{font-size:16px}
+ html:lang(en) #competitions li{flex-direction:column;gap:6px}
+}
+@media(max-width:760px){
+ #competitions ul{column-gap:22px;margin-top:16px}
+ #competitions li{flex-direction:column;align-items:flex-start;gap:6px;font-size:15px;line-height:1.42;padding-block:11px}
+ #competitions span{text-wrap:pretty}
+ #competitions strong{font-size:14px}
+ .hello{align-items:center}
+ .badge,:lang(en) .badge{align-self:center;margin-right:0}
+}
+@media(max-width:360px){
+ #competitions ul{column-gap:16px}
+ #competitions li{font-size:14px}
+}
+#bio{scroll-margin-top:-100px}
+@media(max-width:760px){
+ #bio{scroll-margin-top:-78px;padding-top:88px}
+ #competitions span{word-break:normal}
+}

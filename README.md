@@ -2,9 +2,9 @@
 
 [个人网站](https://a279679426.github.io/) · [English](https://a279679426.github.io/en/) · [51 个项目](https://a279679426.github.io/projects.html) · [实测教程](https://a279679426.github.io/guides.html)
 
-我是郑丁铭，朋友们叫我 Blake 或丁丁。我在上海做 AI 工程、Web3 应用和自媒体，研究如何把真实需求做成有人愿意用的产品。
+我是郑丁铭，朋友们叫我 Blake 或丁丁。我在上海创业，做一名真实落地的 AI 私教，陪你把工作中的具体需求做成能独立使用的工具。
 
-I’m Dingming Zheng, also known as Blake or Dingding. I build AI and Web3 applications in Shanghai and use street interviews to discover what people need from AI tools.
+I’m Blake Zheng, a founder and hands-on AI coach in Shanghai. I work with people one-on-one to build AI tools they can use and adapt independently.
 
 ## Local preview
 
