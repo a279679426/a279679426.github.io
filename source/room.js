@@ -361,8 +361,33 @@ const view=group(study,.42,4.52,-1.47)
 const porcelain=pigment(0xfff7de,0xa5b5d9)
 tile(view,0,0,-.24,4.73,2.18,.22,.38,0xd29a63)
 tile(view,0,0,-.085,4.62,2.08,.18,.34,porcelain)
-const sky=pigment(0x7ecff9,0x112b68,true)
-const glass=tile(view,0,0,.096,4.37,1.83,.04,.246,sky)
+// Sky painted in the glass panel's local coordinates, with a warm west horizon.
+const atmosphere=new T.ShaderMaterial({
+ uniforms:{dusk:{value:0}},
+ vertexShader:`
+ varying vec2 pane;
+ void main(){
+  pane=position.xy;
+  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+ }`,
+ fragmentShader:`
+ varying vec2 pane;
+ uniform float dusk;
+ void main(){
+  float horizon=smoothstep(-.72,.95,pane.y);
+  vec3 clear=mix(vec3(.94,.81,.55),vec3(.115,.525,1.),horizon);
+  clear=mix(clear,vec3(.45,.822,.999),.62*exp(-pow(abs(pane.y+.18)*1.7,2.)));
+  vec3 late=mix(vec3(.245,.102,.36),vec3(.009,.019,.107),horizon);
+  vec3 c=mix(clear,late,dusk);
+  float r=distance(pane,vec2(-1.56,.415));
+  c+=mix(vec3(.70,.32,.025),vec3(.17,.265,.55),dusk)*(.65*exp(-r*r*3.)+.37*exp(-r*r*10.));
+  c+=vec3(.82,.265,.065)*sin(3.1415926*dusk)*exp(-abs(pane.y+.11)*1.4);
+  gl_FragColor=vec4(c,1.);
+  #include <colorspace_fragment>
+ }`
+})
+
+const glass=tile(view,0,0,.096,4.37,1.83,.04,.246,atmosphere)
 glass.castShadow=false
 const glowSun=pigment(0xffdb66,0xffefb8,true)
 const sunOrb=ball(view,glowSun,-1.56,.421,.217,.318,.318,.092)
@@ -420,14 +445,15 @@ const sunKey=room.children[1],rim=room.children[2],ambient=room.children[0]
 const lamp=add(room,new T.PointLight(0xffbb6b,0,7,1.6),2.16,4.08,2.49)
 const screenGlow=add(room,new T.PointLight(0x86baff,0,5,1.6),-1,3.12,.61)
 function lighting(n){
+ atmosphere.uniforms.dusk.value=n
  variable.forEach(({a,b,m})=>m.color.lerpColors(a,b,n))
  sunKey.intensity=2.06-1.51*n
  ambient.intensity=1.72-.87*n
- rim.intensity=1.16+1.68*n
+ rim.intensity=1.14+1.96*n
  rim.color.set(0xc6dfff).lerp(cool,n)
  ambient.color.set(0xfff8ff).lerp(cool,n)
- lamp.intensity=n*6.2
- screenGlow.intensity=n*2.2
+ lamp.intensity=n*7.65
+ screenGlow.intensity=n*2.55
  stars.visible=lunar.visible=n>.6
  sunOrb.position.y=.433-.185*Math.sin(Math.PI*n)
 }
@@ -446,8 +472,9 @@ art(bell,.012,.201,.224,.245,.155,(c,w,h)=>{c.fillStyle='#fff';c.font='bold 334p
 const plant=group(office,3.362,.01,.216)
 cyl(plant,0xfaf2e9,0,.39,0,.508,.746,.365);cyl(plant,0xeed5bd,0,.65,0,.526,.138)
 cyl(plant,0x623721,0,.767,0,.459,.015)
+const foliage=group(plant,0,.706,0)
 for(let i=0;i<11;i++){
- let s=group(plant,0,.706,0);s.rotation.y=i*2.399;let h=.78+.266*Math.sin(i*3.55)
+ let s=group(foliage);s.rotation.y=i*2.399;let h=.78+.266*Math.sin(i*3.55)
  let o=ball(s,[0x85bf31,0x46974e,0xb9da41,0x93d34a][i%4],0,h,.278,.195,h,.114);o.rotation.x=.23+(i%4)*.218
 }
 shade(plant,0,.017,0,2,1.52)
@@ -653,10 +680,132 @@ function batch(root,ignore=[]){
   root.add(instances)
  }
 }
+// Miniature Shanghai: folded paper glides over the skyline by day, a meteor by night.
+const flight=group(view)
+const glider=group(flight)
+const tip=[.402,.023,0],fold=[-.209,-.016,0],keel=[-.186,-.163,.032]
+function facet(a,b,c,color){
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute([...a,...b,...c],3))
+ shape(glider,geo,new T.MeshBasicMaterial({color,side:T.DoubleSide}))
+}
+facet(tip,fold,[-.366,.18,-.142],0xfffcf0)
+facet(tip,fold,keel,0x2b589d)
+facet(tip,[-.235,-.075,.067],keel,0x163c7a)
+facet(tip,[-.235,-.075,.067],[-.371,-.139,.26],0xfffcf2)
+facet(tip,[-.368,-.137,.265],[-.235,-.075,.071],0xff9a3e)
+const trail=new T.InstancedMesh(new T.SphereGeometry(1,8,5),new T.MeshBasicMaterial({color:0xfff9e6}),19)
+const sparkle=new T.MeshBasicMaterial({color:0xfff4c7})
+const shootingStar=group(flight)
+for(const spin of [0,Math.PI/2,Math.PI/4,-Math.PI/4]){
+ const axis=ball(shootingStar,sparkle,0,0,0,.036,.18,.029)
+ axis.rotation.z=spin
+ if(Math.abs(spin)===Math.PI/4)axis.scale.y=.098
+}
+const beamMap=texture(96,96,c=>{
+ const blur=c.createRadialGradient(48,48,0,48,48,48)
+ blur.addColorStop(0,'#fffffb');blur.addColorStop(.24,'#fffaf696');blur.addColorStop(1,'#fff0d600')
+ c.fillStyle=blur;c.fillRect(0,0,96,96)
+})
+function radiance(root,x,y,z,size,color,opacity){
+ const m=new T.SpriteMaterial({map:beamMap,transparent:true,depthWrite:false,blending:T.AdditiveBlending,color,opacity})
+ const lamp=add(root,new T.Sprite(m),x,y,z)
+ lamp.scale.set(size,size,1);return lamp
+}
+radiance(shootingStar,0,0,.011,.86,0xffc957,.91)
+flight.add(trail)
+trail.frustumCulled=false
+flight.traverse(o=>{o.castShadow=o.receiveShadow=false})
+const flightPoint=new T.Object3D()
+function arc(obj,p,meteor){
+ const a=Math.PI*p
+ if(meteor){
+  obj.position.set(1.87-3.58*p,.719-.56*p+.087*Math.sin(a),.725)
+  obj.rotation.z=.17
+ }else{
+  obj.position.set(-1.91+3.922*p,.268+.574*Math.sin(a)-.203*Math.sin(2*a),.805+.125*Math.sin(a))
+  obj.rotation.set(.72*Math.sin(a*2),-.36*Math.sin(a*2),Math.atan2(1.8*Math.cos(a)-1.27*Math.cos(a*2),3.92)+.13)
+ }
+}
+const waveLights=new T.InstancedMesh(new T.BoxGeometry(.132,.036,.019),new T.MeshBasicMaterial({color:0xfffdd8}),lights.children.length)
+const lampCoords=lights.children.map(item=>item.position.clone())
+waveLights.frustumCulled=false
+flight.add(waveLights)
+function fly(progress,reduced){
+ flight.visible=progress<1
+ if(!flight.visible)return
+ const nightFlight=night>.49
+ glider.visible=!nightFlight
+ shootingStar.visible=nightFlight
+ const p=reduced?.545:Math.min(1,progress*1.31)
+ const obj=nightFlight?shootingStar:glider
+ arc(obj,p,nightFlight)
+ obj.scale.setScalar((reduced?1:smooth(p,0,.09)*(1-smooth(p,.89,1)))*(nightFlight?1:1.06))
+ trail.count=nightFlight?19:7
+ trail.material.color.set(nightFlight?0xffdc90:0xfffcf3)
+ for(let i=0;i<trail.count;i++){
+  const point=p-(nightFlight?.025+.013*i:.101+.046*i)
+  arc(flightPoint,Math.max(0,point),nightFlight)
+  const bright=smooth(point,0,.06)*(1-smooth(point,.875,1))*(1-.79*i/trail.count)
+  flightPoint.scale.set(nightFlight?.058:.042,nightFlight?.035:.028,.023).multiplyScalar(bright)
+  flightPoint.updateMatrix();trail.setMatrixAt(i,flightPoint.matrix)
+ }
+ trail.instanceMatrix.needsUpdate=true
+ waveLights.visible=nightFlight
+ if(nightFlight){
+  lampCoords.forEach((coord,i)=>{
+   const dt=progress-.162-(1.95-coord.x)*.132
+   const energy=reduced?.72:smooth(dt,0,.068)*(1-smooth(dt,.093,.318))
+   flightPoint.position.copy(coord);flightPoint.position.z+=.018
+   flightPoint.rotation.set(0,0,0)
+   flightPoint.scale.set(1,1+energy,1).multiplyScalar(energy)
+   flightPoint.updateMatrix();waveLights.setMatrixAt(i,flightPoint.matrix)
+  })
+  waveLights.instanceMatrix.needsUpdate=true
+ }
+}
+// Three small daisies. Each stem pivots at soil level, keeping the flowers attached.
+const garden=group(plant,0,.773,.045)
+garden.rotation.y=.405
+const daisies=[[-.43,1.184,0xff8b32],[.105,1.597,0xffd052],[.48,.924,0xfff0d4]].map(([x,y,color],i)=>{
+ const stem=group(garden)
+ const curve=new T.QuadraticBezierCurve3(new T.Vector3(x*.33,0,0),new T.Vector3(x*.47,y*.86,.342),new T.Vector3(x,y,.61))
+ shape(stem,new T.TubeGeometry(curve,11,.029,7,false),0x418137)
+ const bloom=group(stem,x,y,.61)
+ for(let j=0;j<7;j++){
+  const angle=j*tau/7
+  const petal=ball(bloom,color,Math.sin(angle)*.169,Math.cos(angle)*.169,0,.098,.142,.067)
+  petal.rotation.z=-angle
+ }
+ ball(bloom,0xff9b16,0,0,.055,.134,.13,.087)
+ const heart=ball(bloom,new T.MeshBasicMaterial({color:0xffdf6b}),0,0,.105,.105,.105,.056)
+ const halo=radiance(bloom,0,0,.169,.871,0xffad36,0)
+ bloom.rotation.x=-.318
+ batch(bloom)
+ return {stem,bloom,halo}
+})
+function flower(progress,reduced){
+ garden.visible=progress<1
+ if(!garden.visible){foliage.rotation.set(0,0,0);return}
+ daisies.forEach(({stem,bloom,halo},i)=>{
+  const p=reduced?.46:(progress-i*.073)*1.175
+  const rise=smooth(p,0,.268)*(1-smooth(p,.79,1))
+  const open=smooth(p,.104,.286)*(1-smooth(p,.764,.95))
+  const sway=reduced?0:Math.sin(14*p)*Math.exp(-2.46*Math.max(0,p-.287))
+  stem.scale.set(1,.02+.98*rise,1)
+  stem.rotation.z=sway*.121
+  bloom.scale.setScalar(Math.max(.001,open*(.946-.137*sway)))
+  bloom.rotation.z=.75*open
+  halo.material.opacity=.85*night*open
+ })
+ foliage.rotation.z=reduced?0:Math.sin(progress*18)*Math.sin(Math.PI*progress)*.089
+}
+
+batch(foliage)
 batch(guitar)
 batch(rig,[pan])
 batch(camBody,[zoomBarrel,viewfinder,recordLED])
-batch(office,[acoustic,rig,...clouds.map(([obj])=>obj),stars,lunar,sunOrb,bot,coder.g,chair,weight])
+batch(office,[acoustic,rig,flight,foliage,garden,...clouds.map(([obj])=>obj),stars,lunar,sunOrb,bot,coder.g,chair,weight])
 batch(stars)
 // Graduated scanner dial in the same world space as the hologram.
 const dialBase=group(lab,0,-.069,0)
@@ -685,21 +834,79 @@ const dial=el('.daylight'),greet=el('.greet'),extras=el('.stops'),wrapper=el('.h
 let night=0,target=0,prev=-1,hello=0,signal=0,signalTime=0
 const deskPins=[['.book-pin',study,[-3.04,4.68,-.5]],['.bot-pin',study,[3.25,3.47,.07]],['.gym-pin',weight,[-.08,.22,.151]],['.greet',office,[-.185,3.059,1.71]]].map(([id,obj,pt])=>({button:el(id),obj,v:new T.Vector3(...pt)}))
 // Use real time for these one-shot reactions, independently of the ambient loop.
+// Find the four props in any order. A second round works without a page reload.
+const discoveries=new Set()
+let surprise=-Infinity
+const candy=new T.Shape()
+candy.moveTo(0,-.94)
+candy.bezierCurveTo(-.27,-.64,-1.15,-.12,-.93,.55)
+candy.bezierCurveTo(-.76,1.02,-.21,.93,0,.56)
+candy.bezierCurveTo(.21,.93,.76,1.02,.93,.55)
+candy.bezierCurveTo(1.15,-.12,.27,-.64,0,-.94)
+const candyMesh=new T.ExtrudeGeometry(candy,{depth:.19,bevelSize:.055,bevelThickness:.046,bevelSegments:2,curveSegments:9})
+const delight=group(bot)
+const pixelHearts=leds.map(led=>{
+ const o=shape(delight,candyMesh,new T.MeshBasicMaterial({color:0xff6581}),led.position.x,.06,.351)
+ o.scale.setScalar(.093);return o
+})
+const hearts=Array.from({length:5},(_,i)=>{
+ const pink=new T.MeshStandardMaterial({color:i%2?0xff9438:0xff385f,emissive:i%2?0xff6c0b:0xff1840,emissiveIntensity:.7,roughness:.34})
+ const o=shape(delight,candyMesh,pink)
+ return o
+})
+delight.traverse(o=>{o.castShadow=o.receiveShadow=false})
+function celebrate(progress,reduced){
+ const on=progress>=0&&progress<1
+ delight.visible=on
+ for(const eye of leds)eye.visible=!on
+ if(!on)return
+ const lift=reduced?1:Math.sin(Math.PI*progress)**.8
+ bot.rotation.y+=lift*.34
+ bot.rotation.z+=reduced?0:lift*.231*Math.sin(5*Math.PI*progress)
+ bot.position.y+=reduced?0:.132*lift
+ wings.forEach((wing,i)=>wing.rotation.z+=(i?1:-1)*lift*1.16)
+ hearts.forEach((o,i)=>{
+  const u=reduced?.5:(progress-i*.112)/.55
+  o.visible=u>0&&u<1&&(!reduced||i<3)
+  if(!o.visible)return
+  const side=reduced?(i-1):i%2?-1:1
+  o.position.set(side*(.417+.475*u)+.05*Math.sin(i*2),.2+(reduced?1.28-.53*Math.abs(side):1.78*u),.49)
+  o.rotation.set(-.32,.28*Math.cos(3*u),-.29*side)
+  o.scale.setScalar((i%2?.139:.215)*Math.sin(u*Math.PI)**.64)
+ })
+}
+
 const toys=[
  {button:el('.strum'),obj:acoustic,v:new T.Vector3(.098,1.452,.1),width:1.05,height:2.56},
- {button:el('.film'),obj:rig,v:new T.Vector3(.052,1.122,.126),width:1.34,height:2.12}
+ {button:el('.film'),obj:rig,v:new T.Vector3(.052,1.122,.126),width:1.34,height:2.12},
+ {button:el('.sky-trip'),obj:view,v:new T.Vector3(0,.04,.32),width:4.16,height:1.93},
+ {button:el('.flower-pot'),obj:plant,v:new T.Vector3(0,.916,.13),width:1.18,height:1.81}
 ]
 for(const toy of toys){
  toy.began=-Infinity
- toy.button.addEventListener('click',()=>{toy.began=performance.now();start()})
+ toy.button.addEventListener('click',()=>{
+  toy.began=performance.now()
+  discoveries.add(toy)
+  if(discoveries.size===toys.length){
+   discoveries.clear()
+   surprise=toy.began+(motion.matches?0:350)
+  }
+  start()
+ })
 }
 let propsResting=false
 function playProps(now){
  const small=motion.matches
- const age=toy=>Math.max(0,(now-toy.began)/(small?810:1530))
+ const age=(toy,ms=1530)=>Math.max(0,(now-toy.began)/(small?1020:ms))
  const u=age(toys[0]),v=age(toys[1])
- if(propsResting&&u>=1&&v>=1)return false
- propsResting=u>=1&&v>=1
+ const skyAge=age(toys[2],2240),bloomAge=age(toys[3],2490)
+ const reward=(now-surprise)/(small?1750:2350)
+ const done=Math.min(u,v,skyAge,bloomAge,reward)>=1
+ if(propsResting&&done)return false
+ propsResting=done
+ fly(skyAge,small)
+ flower(bloomAge,small)
+ celebrate(reward,small)
  const ring=Math.min(u,1),shot=Math.min(v,1)
  const stroke=small?0:Math.sin(5*Math.PI*ring)*Math.sin(Math.PI*ring)**.72*(1-ring)*.325
  guitar.rotation.z=-.088+stroke
@@ -725,10 +932,10 @@ function playProps(now){
  reticle.visible=small?v<1:v>.14&&v<.81
  reticle.scale.setScalar(small?1.32:1.82-.79*smooth(shot,.14,.47))
  cyan.color.set(v<.41?0x258def:0x00efa8)
- return u<1||v<1
+ return !done
 }
 const hitTargets=[...deskPins,...toys]
-const projected=new T.Vector3()
+const projected=new T.Vector3(),windowEdge=new T.Vector3()
 for (const [i,{button}] of deskPins.entries()){
  function point(){signal=i+1;signalTime=t}
  function away(){signal=0}
@@ -755,9 +962,12 @@ function setup(div,scene,labMode){
   if(!hasMap||r.getContext().isContextLost())return
   r.render(scene,cam)
   if(!labMode){
+   const axis=windowEdge.set(1,0,0).applyMatrix4(view.matrixWorld).project(cam)
+   projected.set(0,0,0).applyMatrix4(view.matrixWorld).project(cam)
+   const angle=Math.atan2((projected.y-axis.y)*h,(axis.x-projected.x)*w)
    for(const {button,obj,v} of hitTargets){
     projected.copy(v).applyMatrix4(obj.matrixWorld).project(cam)
-    button.style.transform='translate3d('+((projected.x+1)*w/2).toFixed(0)+'px,'+((1-projected.y)*h/2).toFixed(0)+'px,0) translate(-50%,-50%)'
+    button.style.transform='translate3d('+((projected.x+1)*w/2).toFixed(0)+'px,'+((1-projected.y)*h/2).toFixed(0)+'px,0) translate(-50%,-50%)'+(obj===view?' rotate('+angle+'rad)':'')
    }
    greet.style.width=greet.style.height=1.63*h/height+'px'
    for(const prop of toys){
@@ -777,6 +987,7 @@ function setup(div,scene,labMode){
 }
 let a,b,skipLab=false,roomLost=false
 function theme(){
+ toys[2].button.setAttribute('aria-label',target?(isEn?'Send a shooting star over Shanghai':'点亮上海夜空的流星'):(isEn?'Fly a paper plane over Shanghai':'放飞上海窗外的纸飞机'))
  wrapper.classList.toggle('evening',!!target)
  document.body.classList.toggle('night-studio',!!target)
  dial.setAttribute('aria-pressed',String(!!target))
@@ -862,6 +1073,6 @@ try{
 
  addEventListener('scroll',start,{passive:true});addEventListener('resize',()=>{a.resize();b?.resize();start()})
  document.addEventListener('visibilitychange',start)
- document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',start))
+ document.addEventListener('close',start,true)
  theme();start()
 }catch(err){dial.hidden=false;theme();console.warn('Static studio preview enabled.')}

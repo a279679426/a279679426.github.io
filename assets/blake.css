@@ -656,3 +656,15 @@ dialog .zoom{width:auto;color:var(--navy);font-size:15px;font-weight:700}
  body:not(.paused) .bookcase>a:active .volume{transform:translateY(-4px) rotateY(-4deg)}
 }
 .paused .bookcase .volume{transition:none}
+
+.stops .sky-trip,.stops .flower-pot{border-radius:20%;touch-action:manipulation}
+.stops .flower-pot{border-radius:42%}
+.stops .sky-trip:focus-visible,.stops .flower-pot:focus-visible{outline:3px solid #f98713;outline-offset:3px;box-shadow:0 0 0 7px #fff9}
+.stops button{background:transparent}
+@media(hover:hover) and (pointer:fine){
+ .stops button:not(.greet):hover:after{content:"";position:absolute;inset:-2px;pointer-events:none;border-radius:inherit;background:radial-gradient(ellipse,#fff7c01c,transparent 73%);box-shadow:inset 0 0 14px #ffefb74a}
+}
+@media(min-width:761px) and (max-width:930px){
+ html[lang=en] .local-time{gap:8px;font-size:13px;margin-left:0}
+ html[lang=en] .daylight{transform:scale(.91);transform-origin:left}
+}

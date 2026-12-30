@@ -1,6 +1,6 @@
 # 郑丁铭 · Blake Zheng
 
-[个人网站](https://a279679426.github.io/) · [一对一 AI 私教](https://a279679426.github.io/#coaching) · [健身私教](https://a279679426.github.io/#training) · [微信咨询](https://a279679426.github.io/#contact) · [English](https://a279679426.github.io/en/) · [51 个项目](https://a279679426.github.io/projects.html) · [实测教程](https://a279679426.github.io/guides.html)
+[个人网站](https://a279679426.github.io/) · [一对一 AI 私教](https://a279679426.github.io/#coaching) · [健身私教](https://a279679426.github.io/#training) · [微信咨询](https://a279679426.github.io/#contact) · [English](https://a279679426.github.io/en/) · [51 个项目](https://a279679426.github.io/projects.html) · [经验](https://a279679426.github.io/library.html) · [项目实测](https://a279679426.github.io/guides.html)
 
 我是郑丁铭，朋友们叫我 Blake 或丁丁。我在上海创业，做一名真实落地的 AI 私教，陪你把工作中的具体需求做成能独立使用的工具。
 
@@ -15,6 +15,18 @@ Use the switch next to Shanghai time to change the light. Tap Blake to say hello
 右上角可以暂停动画。浏览器不支持 WebGL 2 时会显示预先渲染的工作室，仍可通过导航访问各个板块。
 
 Pause motion in the top bar. Browsers without WebGL 2 show a still render of the same studio. All sections remain available from the navigation.
+
+试试点吉他、摄像机、窗景和盆栽，再看看机器人。切到夜景后，窗外会有不同的回应。
+
+Try the guitar, video camera, skyline and plant, then look at the robot. The window has a different surprise at night.
+
+## 站内搜索 / Site search
+
+按 `/` 或点导航栏里的放大镜。可以输入中文或英文，例如“公众号”或 “BountyLand”。项目目录的筛选结果也可以直接分享网址。
+
+Press `/` or select the search icon. Search in either language and narrow the results to projects, field notes or services. The project directory preserves filters in shareable URLs.
+
+Run `python3 source/build_index.py` from the site root after editing titles, descriptions or keywords in the bilingual directories. The index loads locally on the first search.
 
 ## Local preview
 

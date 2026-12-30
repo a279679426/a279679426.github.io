@@ -1,0 +1,107 @@
+/* Shared across the studio, project directory and reading pages. */
+button.search-toggle:not([hidden]){
+ display:inline-grid;place-items:center;flex:none;color:inherit;background:#e9decf;
+ width:40px;height:40px;padding:0;border-radius:50%;cursor:pointer
+}
+.search-toggle svg,#lookup svg{display:block;flex:none}
+button.search-toggle:hover{background:#ffce91}
+.controls .search-toggle{width:42px;height:42px;background:#e5d7c4}
+#nav.dark .search-toggle{color:#fff}
+#nav .search-toggle:hover{background:#fff8eb;color:#28221d}
+@media(min-width:761px) and (max-width:1349px){
+ #nav #links{position:static;transform:none;margin-inline:auto}
+ #nav .controls{flex:none}
+}
+@media(min-width:761px) and (max-width:950px){
+ #nav .controls{gap:5px}
+ #nav #links a{font-size:12px;padding-inline:6px}
+}
+@media(max-width:810px){
+ button.search-toggle:not([hidden]){width:36px;height:36px}
+ .search-toggle svg{width:18px}
+}
+@media(max-width:370px){
+ #nav .controls{gap:4px}
+ #nav .controls .collab{font-size:12px;padding-inline:8px}
+ #nav .controls .collab svg{width:16px}
+ #nav .controls .search-toggle{width:34px;height:34px}
+}
+@media(max-width:350px){
+ #nav{padding-inline:10px}
+ .mast div{gap:7px}
+ .mast .by{font-size:18px}
+ :lang(en) .mast div a[href="library.html"]{max-width:43px;line-height:1.1}
+}
+html:has(#lookup[open]){overflow:hidden}
+#lookup{
+ --navy:#233c76;--ink:#302a25;--edge:#dfd3c2;
+ position:fixed;inset:0;margin:clamp(14px,10dvh,116px) auto auto;
+ width:min(680px,94vw);max-width:none;height: min(644px,80vh);height:min(644px,80dvh);max-height:none;
+ border:0;border-radius:24px;padding:0;color:var(--ink);background:#fffbf3;overflow:hidden;
+ box-shadow:0 19px 76px #17130e42;text-align:left;
+ font:16px/1.5 "Helvetica Neue","PingFang SC",system-ui,sans-serif
+}
+#lookup[open]{display:flex;flex-direction:column}
+#lookup::backdrop{background:#221d1861;backdrop-filter:blur(7px)}
+#lookup button{height:auto;width:auto;font:700 15px/1.25 Outfit,"PingFang SC",system-ui,sans-serif;color:var(--navy);background:none;padding:9px;cursor:pointer;text-decoration:none;border-radius:28px}
+#lookup p{margin:0;font-size:14px}
+#lookup .lookup-line,#lookup .lookup-switch,#lookup .lookup-end{display:flex;align-items:center;gap:8px;flex:none}
+#lookup .lookup-line{padding:18px 22px;border-bottom:1px solid var(--edge);gap:14px}
+#lookup .lookup-line>svg{color:var(--navy);height:24px;width:24px}
+#lookup .lookup-line input{color:var(--ink);padding:0;flex:1;min-width:0;border:0;outline:0;background:transparent;font:600 21px/1.4 "Helvetica Neue","PingFang SC",system-ui,sans-serif;cursor:text}
+#lookup .lookup-line:focus-within{border-color:var(--navy)}
+#lookup .lookup-line input::placeholder{color:#7c7164;font-weight:400}
+#lookup .lookup-line button{display:grid;place-content:center;background:#ede4d8;width:36px;height:36px;color:var(--ink)}
+#lookup .lookup-switch{padding:13px 20px 6px;gap:2px}
+#lookup .lookup-switch button{padding:10px 16px;color:var(--ink)}
+#lookup button:hover{background:#f1e6d6}
+#lookup .lookup-switch [aria-pressed=true]{background:var(--navy);color:#fff}
+#lookup .lookup-body{overflow:auto;overscroll-behavior:contain;padding:0 14px 12px;flex:1;min-height:0;scroll-padding:10px}
+#lookup [role=status]{color:#716457;padding:8px 12px}
+#lookup .lookup-rows>a{
+ display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;
+ color:var(--ink);padding:13px;border-radius:14px;text-decoration:none
+}
+#lookup .lookup-rows>a:is(:hover,:focus-visible){background:#f4ebde;color:#743101}
+#lookup .lookup-rows>a:focus-visible{outline:2px solid #f58016;outline-offset:-2px}
+#lookup .lookup-rows i{display:grid;place-items:center;width:42px;height:42px;background:#ffdda8;color:#86400a;border-radius:13px}
+#lookup [data-group=project] i{background:#d9e8fb;color:#233c76}
+#lookup [data-group=note] i{background:#d7eddf;color:#195947}
+#lookup b{display:block;font:750 17px/1.42 Outfit,"PingFang SC",system-ui,sans-serif}
+#lookup small{display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;color:#695e53}
+#lookup span[aria-hidden]{font-size:20px;color:var(--navy)}
+#lookup .lookup-end{padding:10px 23px;gap:4px;border-top:1px solid var(--edge);background:#f8f1e6}
+#lookup .lookup-end>span{margin-right:6px;font-size:14px;color:#6d5c49}
+#lookup .lookup-empty{text-align:center;padding:clamp(16px,7dvh,67px) 6px}
+#lookup .lookup-empty strong{font-size:21px}
+#lookup .lookup-empty p{margin:6px 0 12px;color:#5c5046}
+#lookup .lookup-empty button{background:#ff921f;color:#302015;padding:12px 20px}
+#lookup button:focus-visible{outline:2px solid #f58016;outline-offset:1px}
+details[name="ai-case"]{scroll-margin-top:18px}
+@media(max-width:590px),(max-height:650px){
+ #lookup{margin: max(8px,env(safe-area-inset-top)) auto auto;border-radius:17px;height:calc(100dvh - max(24px,env(safe-area-inset-top) + 16px))}
+ #lookup .lookup-line{padding:12px;gap:8px}
+ #lookup .lookup-line input{font-size:17px}
+ #lookup .lookup-line>svg{width:20px}
+ #lookup .lookup-switch{padding:10px 8px 3px;justify-content:space-between}
+ #lookup .lookup-switch button{font-size:14px;padding:10px clamp(7px,2.5vw,14px)}
+ #lookup .lookup-body{padding-inline:6px}
+ #lookup .lookup-rows>a{padding:11px 8px;gap:9px}
+ #lookup .lookup-rows i{width:34px;height:36px;border-radius:10px}
+ #lookup b{font-size:16px}
+ #lookup small{font-size:13px}
+ #lookup .lookup-end{padding:7px 10px;justify-content:space-around;gap:1px}
+ #lookup .lookup-end button{font-size:14px;padding:10px 6px}
+ #lookup .lookup-end>span{margin:0;font-size:13px}
+}
+@media(max-height:395px){#lookup .lookup-end{display:none}#lookup .lookup-line{padding-block:6px}}
+@media(prefers-reduced-motion:no-preference){body:not(.paused) #lookup[open]{animation:lookup-arrive .16s ease-out}@keyframes lookup-arrive{from{opacity:.9;transform:translateY(6px)}}}
+
+@media(max-width:590px){
+ #lookup{max-height:calc(var(--available-height,100dvh) - 20px)}
+ #lookup .lookup-line input{font-size:16px}
+ #lookup small{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+}
+@media(max-width:370px){
+ #lookup .lookup-switch button{padding-inline:6px;font-size:13px}
+}

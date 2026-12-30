@@ -86,7 +86,7 @@
  const lang=document.querySelector('.lang')
  const base=lang.getAttribute('href')
  function keepSection(){
-  lang.setAttribute('href',base+(['#coaching','#start-coaching','#training','#contact','#about','#projects','#library','#honors'].includes(location.hash)?location.hash:''))
+  lang.setAttribute('href',base+(['#case-team','#case-creator','#case-office','#case-build','#bio','#team-projects','#coaching','#start-coaching','#training','#contact','#about','#projects','#library','#honors'].includes(location.hash)?location.hash:''))
  }
  keepSection()
  window.addEventListener('hashchange',keepSection)

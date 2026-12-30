@@ -6,6 +6,7 @@
  const params=new URLSearchParams(location.search)
  let kind=buttons.some(b=>b.dataset.kind===params.get('type'))?params.get('type'):'all'
  search.value=params.get('q')||''
+ const language=$('.mast .lang'),alt=language.getAttribute('href')
  function update(sync){
   const words=norm(search.value).split(/\s+/)
   let n=0
@@ -16,14 +17,17 @@
   buttons.forEach(b=>b.setAttribute('aria-pressed',String(kind===b.dataset.kind)))
   $('#results').textContent=n+(en?(n===1?' entry':' entries'):' 条资料')
   $('#nothing').hidden=!!n
-  if(sync){
+  {
    const url=new URL(location.href)
    if(kind==='all')url.searchParams.delete('type')
    else url.searchParams.set('type',kind)
    if(search.value.trim())url.searchParams.set('q',search.value.trim())
    else url.searchParams.delete('q')
    url.hash=''
-   try{history.replaceState(null,'',url)}catch{}
+   const saved=new URLSearchParams()
+   for(const name of ['q','type'])if(url.searchParams.has(name))saved.set(name,url.searchParams.get(name))
+   language.setAttribute('href',alt+(saved.size?'?'+saved.toString():''))
+   if(sync&&location.protocol!=='file:')try{history.replaceState(history.state,'',url)}catch{}
   }
  }
  for(const b of buttons)b.onclick=()=>{kind=b.dataset.kind;update(true)}
