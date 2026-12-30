@@ -549,7 +549,9 @@ dialog .zoom{width:auto;color:var(--navy);font-size:15px;font-weight:700}
 @media(max-width:760px){.stage,.stops{inset:33.5% -2.65% 2%}}
 @media(max-width:760px) and (max-height:740px){.local-time{margin-top:13px}.hello h1{font-size:clamp(42px,6.9svh,52px)}}
 @media(max-width:760px) and (min-aspect-ratio:4/5){.stage,.stops{top:38%}.hello h1{font-size:clamp(40px,6.9svh,60px)}}
-.stops .pin,.stops .greet{cursor:pointer}
+.stops .pin,.stops button{cursor:pointer}
+.stops .strum,.stops .film{border-radius:32%;touch-action:manipulation}
+.stops .strum:focus-visible,.stops .film:focus-visible{outline:3px solid #ef790c;outline-offset:2px;box-shadow:0 0 0 6px #fff9}
 /* No-GPU view uses stills of both light settings from this very model. */
 .hero.evening .stage:not(.ready){background-image:url(midnight.webp)}
 @media(max-width:760px){.hero.evening .stage:not(.ready){background-image:url(midnight-phone.webp)}}

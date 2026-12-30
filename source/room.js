@@ -451,10 +451,129 @@ for(let i=0;i<11;i++){
  let o=ball(s,[0x85bf31,0x46974e,0xb9da41,0x93d34a][i%4],0,h,.278,.195,h,.114);o.rotation.x=.23+(i%4)*.218
 }
 shade(plant,0,.017,0,2,1.52)
-const weight=group(office,-2.367,.353,1.834);weight.rotation.y=.418
+const weight=group(office,-1.861,.353,2.19);weight.rotation.y=.418
 line(weight,0xadb3c5,[-.452,0,0],[.452,0,0],.079)
 for(let s of [-1,1]){cyl(weight,0x38394c,s*.356,0,0,.242,.281).rotation.z=1.57;cyl(weight,orange,s*.49,0,0,.167,.038).rotation.z=1.57}
 shade(weight,0,-.248,0,1.74,.715,.64)
+// Two floor props. Their footprint stays fixed while the instruments move.
+const walnut=0x76321d,graphite=0x25293d,brass=0xf9bb61
+function faceDisk(parent,material,x,y,z,r,depth){
+ const part=cyl(parent,material,x,y,z,r,depth)
+ part.rotation.x=Math.PI/2
+ return part
+}
+const acoustic=group(office,-3.46,.06,.55)
+acoustic.rotation.y=.75
+shade(acoustic,0,.003,0,1.38,.69,.72)
+const guitar=group(acoustic)
+const shell=new T.Shape()
+shell.moveTo(0,0)
+for(const s of [1,-1]){
+ const path=[
+  [0,0,.283,-.009,.46,.116,.461,.345],
+  [.461,.345,.462,.535,.29,.591,.292,.717],
+  [.292,.717,.292,.817,.377,.831,.369,.99],
+  [.369,.99,.359,1.153,.18,1.239,0,1.24]]
+ if(s<0)path.reverse()
+ for(const p of path){
+  const [a,b,c,d,e,f,h,i]=p
+  if(s>0)shell.bezierCurveTo(c,d,e,f,h,i)
+  else shell.bezierCurveTo(-e,f,-c,d,-a,b)
+ }
+}
+const soundbox=new T.ExtrudeGeometry(shell,{depth:.221,bevelThickness:.041,bevelSize:.033,bevelSegments:4,curveSegments:16})
+shape(guitar,soundbox,walnut,0,.074,-.119)
+const board=new T.ShapeGeometry(shell,16)
+shape(guitar,board,0xffe7ab,0,.074,.144)
+shape(guitar,board,0xee9436,0,.093,.146).scale.set(.954,.972,1)
+faceDisk(guitar,walnut,0,.814,.15,.198,.006)
+faceDisk(guitar,0xffdda7,0,.814,.155,.184,.006)
+faceDisk(guitar,0x321c25,0,.814,.161,.164,.008)
+const guard=ball(guitar,0x852f18,.205,.624,.153,.082,.158,.008);guard.rotation.z=.44
+box(guitar,0x572724,0,.426,.164,.424,.102,.052,.023)
+box(guitar,0xffe8ac,0,.448,.192,.256,.018,.013)
+box(guitar,walnut,0,1.665,.038,.168,1.215,.177,.041)
+box(guitar,0x482833,0,1.665,.146,.171,1.27,.057,.014)
+box(guitar,walnut,0,2.49,.077,.227,.471,.137,.046)
+for(let j=0;j<13;j++){
+ const y=2.237-j*.115+j*j*.002
+ box(guitar,0xefcc9c,0,y,.179,.171,.01,.01,0)
+ if(j===2||j===4||j===6||j===9)faceDisk(guitar,white,0,y-.042,.178,.016,.012)
+}
+for(let j=0;j<6;j++){
+ const s=j<3?-1:1,y=2.367+(j%3)*.128
+ ball(guitar,brass,.145*s,y,.079,.052,.04,.038)
+ faceDisk(guitar,brass,.061*s,y,.15,.026,.022)
+}
+box(guitar,white,0,2.291,.171,.181,.039,.028)
+const strings=Array.from({length:6},(_,j)=>box(guitar,0xffefc1,(j-2.5)*.026,1.377,.197,.005,1.857,.006,0))
+const tones=[0xff8320,0x2b99dd,0xf0503c].map((color,i)=>{
+ const note=group(acoustic)
+ const paint=new T.MeshBasicMaterial({color})
+ ball(note,paint,0,0,0,.101,.074,.042).rotation.z=.34
+ box(note,paint,.076,.134,0,.045,.294,.044,.016)
+ box(note,paint,.134,.239,0,.145,.068,.044,.016).rotation.z=-.38
+ return note
+})
+// Video camera with telescoping lens, hinged field monitor and tripod.
+const rig=group(office,1.98,.092,2.18)
+rig.scale.setScalar(.92)
+shade(rig,0,.006,0,1.62,1.23,.56)
+for(let i=0;i<3;i++){
+ const a=i*tau/3-.41,x=Math.sin(a)*.54,z=Math.cos(a)*.54
+ line(rig,graphite,[x,.04,z],[0,1.144,0],.039)
+ line(rig,0x53607c,[x*.54,.551,z*.54],[0,1.144,0],.052)
+ line(rig,graphite,[x*.58,.52,z*.58],[0,.633,0],.016)
+ ball(rig,graphite,x,.048,z,.078,.057,.078)
+}
+cyl(rig,graphite,0,.962,0,.058,.744)
+cyl(rig,orange,0,1.11,0,.124,.057)
+cyl(rig,graphite,0,1.294,0,.153,.129)
+const pan=group(rig,0,1.354,0)
+const camBody=group(pan,0,.262,0)
+box(camBody,graphite,0,0,0,.743,.485,.527,.086)
+box(camBody,0x43506a,-.304,-.014,.166,.174,.405,.31,.057)
+box(camBody,0x485068,0,.258,-.02,.35,.144,.351,.047)
+box(camBody,0x171b2a,0,.298,0,.093,.222,.1)
+line(camBody,0x41475b,[0,.413,-.22],[0,.413,.207],.102)
+line(camBody,graphite,[0,.413,.109],[0,.413,.221],.109)
+const tally=new T.MeshBasicMaterial({color:0xff4a30})
+const recordLED=faceDisk(camBody,tally,-.297,.123,.326,.042,.02)
+faceDisk(camBody,0x111326,.049,0,.26,.234,.138)
+faceDisk(camBody,0xf58223,.049,0,.333,.227,.036)
+const zoomBarrel=group(camBody,.049,0,.34)
+faceDisk(zoomBarrel,graphite,0,0,.106,.204,.252)
+faceDisk(zoomBarrel,0x49546c,0,0,.198,.218,.103)
+faceDisk(zoomBarrel,0x111524,0,0,.252,.191,.029)
+faceDisk(zoomBarrel,0x1e508c,0,0,.271,.143,.01)
+faceDisk(zoomBarrel,0x0c1e39,0,0,.278,.106,.009)
+ball(zoomBarrel,new T.MeshBasicMaterial({color:0xa9eaff}),-.054,.058,.289,.041,.028,.012).rotation.z=.44
+const viewfinder=group(camBody,.349,.013,.06)
+box(viewfinder,0x1a2030,.21,0,0,.451,.322,.07,.035)
+art(viewfinder,.214,0,.037,.38,.251,(c,w,h)=>{
+ c.fillStyle='#7bcaf5';c.fillRect(0,0,w,h)
+ c.fillStyle='#fff3ac';c.beginPath();c.arc(439,111,63,0,tau);c.fill()
+ c.fillStyle='#22487c';c.fillRect(0,305,w,h)
+ for(let j=0;j<9;j++)c.fillRect(j*74,321-(j*41)%159,56,168)
+ c.fillStyle='#fa5427';c.fillRect(224,143,22,192);c.beginPath();c.arc(235,210,43,0,tau);c.fill()
+})
+const reticle=group(zoomBarrel,0,0,.324)
+const cyan=new T.MeshBasicMaterial({color:0x75fcf0})
+for(const x of [-1,1])for(const y of [-1,1]){
+ box(reticle,cyan,.256*x,.334*y,0,.185,.038,.028)
+ box(reticle,cyan,.334*x,.256*y,0,.038,.185,.028)
+}
+// Keep the temporary symbols readable as the desk rotates past them.
+for(const effect of [reticle,...tones]){
+ effect.traverse(part=>{
+  if(!part.isMesh)return
+  part.castShadow=part.receiveShadow=false
+  part.material.transparent=true
+  part.material.depthTest=part.material.depthWrite=false
+  part.renderOrder=10
+ })
+}
+
 // Companion hovering next to the right monitor.
 shade(study,2.071,1.823,.489,.68,.64,.61);shade(study,-2.219,1.823,.123,.64,.58,.48)
 const bot=group(study,2.871,3.114,.022)
@@ -534,7 +653,10 @@ function batch(root,ignore=[]){
   root.add(instances)
  }
 }
-batch(office,[...clouds.map(([obj])=>obj),stars,lunar,sunOrb,bot,coder.g,chair,weight])
+batch(guitar)
+batch(rig,[pan])
+batch(camBody,[zoomBarrel,viewfinder,recordLED])
+batch(office,[acoustic,rig,...clouds.map(([obj])=>obj),stars,lunar,sunOrb,bot,coder.g,chair,weight])
 batch(stars)
 // Graduated scanner dial in the same world space as the hologram.
 const dialBase=group(lab,0,-.069,0)
@@ -562,6 +684,50 @@ for(let i=0;i<3;i++){
 const dial=el('.daylight'),greet=el('.greet'),extras=el('.stops'),wrapper=el('.hero')
 let night=0,target=0,prev=-1,hello=0,signal=0,signalTime=0
 const deskPins=[['.book-pin',study,[-3.04,4.68,-.5]],['.bot-pin',study,[3.25,3.47,.07]],['.gym-pin',weight,[-.08,.22,.151]],['.greet',office,[-.185,3.059,1.71]]].map(([id,obj,pt])=>({button:el(id),obj,v:new T.Vector3(...pt)}))
+// Use real time for these one-shot reactions, independently of the ambient loop.
+const toys=[
+ {button:el('.strum'),obj:acoustic,v:new T.Vector3(.098,1.452,.1),width:1.05,height:2.56},
+ {button:el('.film'),obj:rig,v:new T.Vector3(.052,1.122,.126),width:1.34,height:2.12}
+]
+for(const toy of toys){
+ toy.began=-Infinity
+ toy.button.addEventListener('click',()=>{toy.began=performance.now();start()})
+}
+let propsResting=false
+function playProps(now){
+ const small=motion.matches
+ const age=toy=>Math.max(0,(now-toy.began)/(small?810:1530))
+ const u=age(toys[0]),v=age(toys[1])
+ if(propsResting&&u>=1&&v>=1)return false
+ propsResting=u>=1&&v>=1
+ const ring=Math.min(u,1),shot=Math.min(v,1)
+ const stroke=small?0:Math.sin(5*Math.PI*ring)*Math.sin(Math.PI*ring)**.72*(1-ring)*.325
+ guitar.rotation.z=-.088+stroke
+ guitar.position.y=.011+Math.abs(stroke)*.56
+ strings.forEach((o,i)=>o.position.x=(i-2.5)*.026+stroke*.068*Math.cos(i+92*ring))
+ tones.forEach((note,i)=>{
+  const f=(u-.13*i)/.734
+  note.visible=small?u<1:f>0&&f<1
+  if(!note.visible)return
+  const rise=small?.76-.183*i:f
+  note.scale.setScalar(small?1.05:1.46*Math.sin(Math.PI*f)**.48)
+  note.rotation.z=i%2?.31:-.23
+  note.position.set((i===1?.555:i===2?-.49:-.747)+(small?0:.105*Math.sin(7*f+i)),.97+.035*i+rise*1.62,.558)
+ })
+ const aim=small?0:smooth(shot,0,.26)*(1-smooth(shot,.66,1))
+ pan.rotation.y=-.27+.728*aim
+ camBody.rotation.x=-.105-.243*aim
+ viewfinder.rotation.y=-.28+.37*aim
+ zoomBarrel.position.z=.34+.208*aim
+ tally.color.set(v<1?0xff1508:0xeb4936)
+ recordLED.scale.setScalar(v<1?1.85:1)
+ reticle.rotation.set(small?-.27:0,small?.71:0,0)
+ reticle.visible=small?v<1:v>.14&&v<.81
+ reticle.scale.setScalar(small?1.32:1.82-.79*smooth(shot,.14,.47))
+ cyan.color.set(v<.41?0x258def:0x00efa8)
+ return u<1||v<1
+}
+const hitTargets=[...deskPins,...toys]
 const projected=new T.Vector3()
 for (const [i,{button}] of deskPins.entries()){
  function point(){signal=i+1;signalTime=t}
@@ -589,11 +755,15 @@ function setup(div,scene,labMode){
   if(!hasMap||r.getContext().isContextLost())return
   r.render(scene,cam)
   if(!labMode){
-   for(const {button,obj,v} of deskPins){
+   for(const {button,obj,v} of hitTargets){
     projected.copy(v).applyMatrix4(obj.matrixWorld).project(cam)
     button.style.transform='translate3d('+((projected.x+1)*w/2).toFixed(0)+'px,'+((1-projected.y)*h/2).toFixed(0)+'px,0) translate(-50%,-50%)'
    }
    greet.style.width=greet.style.height=1.63*h/height+'px'
+   for(const prop of toys){
+    prop.button.style.width=Math.max(44,prop.width*h/height)+'px'
+    prop.button.style.height=Math.max(44,prop.height*h/height)+'px'
+   }
    extras.hidden=dial.hidden=false
   }
   div.classList.add('ready')
@@ -642,7 +812,7 @@ function pose(){
 function draw(now){
  running=false
  if(document.hidden||document.querySelector('dialog[open]'))return
- if(now-last<31&&playing){start();return}
+ if(now-last<31&&(playing||!propsResting)){start();return}
  const dt=Math.min(70,now-last);last=now
  if(playing)t+=dt*.001
  const bounds=el('#about').getBoundingClientRect()
@@ -655,7 +825,8 @@ function draw(now){
  if(top&&a&&!roomLost){
  night=playing?night+(target-night)*(1-Math.exp(-dt*.008)):target
  if(Math.abs(night-target)<.004)night=target
- pose();a.draw()}
+ pose();const reacting=playProps(now);a.draw()
+ if(reacting)start()}
  if(next&&a&&!skipLab){
  try{
  if(!b)b=setup(scanner,lab,true)
