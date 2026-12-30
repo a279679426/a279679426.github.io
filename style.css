@@ -30,3 +30,6 @@ input[type=checkbox],input[type=range]{accent-color:#233c76}
 .bar h2 span{background:#233c76;color:#fff;padding:1px 6px;display:inline-block;transform:rotate(-5deg)}
 .detail{max-width:840px}
 @media(max-width:420px){.brand{font-size:19px;gap:4px}.brand svg{width:23px}header nav{font-size:13px;gap:11px}}
+.row .team-cover{display:block;width:100%;max-width:160px;aspect-ratio:1.65;object-fit:contain;border-radius:7px;outline:1px solid #302a2522;margin-bottom:6px}
+.row[data-g="6"] .meta{color:#233c76;font-weight:650}
+@media(max-width:620px){.row[data-g="6"]{position:relative}.row[data-g="6"] .meta{grid-column:1/4;grid-row:1}.row .team-cover{max-width:none;margin-bottom:12px}.row[data-g="6"] .mode{align-self:end;justify-self:end;grid-row:1;grid-column:1/4}.row[data-g="6"] i{grid-row:2}}

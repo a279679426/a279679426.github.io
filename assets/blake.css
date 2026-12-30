@@ -268,3 +268,6 @@ dialog .zoom{width:auto;color:var(--navy);font-size:15px;font-weight:700}
 .teams i{font-style:normal}
 .teams p{font-size:16px;line-height:1.65;margin-top:8px;color:#534a42}
 @media(max-width:760px){.teams>div{grid-template-columns:1fr;gap:24px}.teams{padding:28px 0}}
+.teams .team-cover{aspect-ratio:1.65;object-fit:contain;border-radius:15px;background:#eee7d8;box-shadow:0 3px 15px #302a2514;margin-bottom:18px;transition:transform .25s;outline:1px solid #302a251a}
+.teams a:nth-child(2) .team-cover{background:#170f08}
+.teams a:hover .team-cover{transform:translateY(-4px)}
