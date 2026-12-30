@@ -1,9 +1,10 @@
 // Blake's Shanghai studio. Original scene, inspired by David Heckhoff's portfolio https://david-hckh.com/
 import * as T from 'three'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 const el=s=>document.querySelector(s),hero=el('.stage'),scanner=el('.person'),motion=matchMedia('(prefers-reduced-motion: reduce)')
 let playing=!motion.matches, pause=el('#pause'),isEn=document.documentElement.lang==='en',running=false,t=0,last=0,before=0,px=0,py=0,mx=0,my=0,sc=0,frame
-const white=0xfff9ef,wood=0xcb9360,black=0x1d2336,blue=0x243965,orange=0xff812d,skin=0xffba84,hair=0x292337
+const white=0xfff9ef,wood=0xcb9360,black=0x1d2336,blue=0x243965,orange=0xff812d,skin=0xffc19b
 const mats=new Map(),geo=new Map()
 function material(m){if(m.isMaterial)return m;if(!mats.has(m))mats.set(m,new T.MeshStandardMaterial({color:m,roughness:.71}));return mats.get(m)}
 function add(g,o,x=0,y=0,z=0){g.add(o);o.position.set(x,y,z);return o}
@@ -22,54 +23,293 @@ function scene(){const s=new T.Scene();s.add(new T.HemisphereLight(0xfff8ff,0xff
 const sun=add(s,new T.DirectionalLight(0xfff7df,2.16),4,8,4);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);const c=sun.shadow.camera;Object.assign(c,{top:5,bottom:-5,left:-6,right:6,near:1,far:22});sun.shadow.normalBias=.023;sun.shadow.bias=-.00024;sun.shadow.radius=5
 add(s,new T.DirectionalLight(0xc6dfff,1.04),-5,3,-3);return s}
 const room=scene(),lab=scene(),eyes=[]
+// A single sculpt for both poses. X is the ear-to-ear axis, +Z faces the visitor.
+const tau=2*Math.PI
+const cloth=0x171923,obsidian=0x12121c,earTone=0xe39372
+const gold=new T.MeshStandardMaterial({color:0xd19338,metalness:.34,roughness:.29})
+const champagne=new T.MeshStandardMaterial({color:0xffdc90,metalness:.16,roughness:.32})
+const rimGlass=new T.MeshStandardMaterial({color:0xfff5df,transparent:true,opacity:.75,roughness:.19})
+const clearLens=new T.MeshBasicMaterial({color:0xd2edff,transparent:true,opacity:.074,depthWrite:false,side:T.DoubleSide})
+const profile=[
+ [-.676,.007,.377,.365],[-.657,.121,.443,.175],[-.602,.209,.498,.017],
+ [-.495,.338,.535,-.23],[-.399,.417,.543,-.35],[-.243,.487,.559,-.464],
+ [-.12,.535,.578,-.527],[.003,.548,.569,-.565],[.132,.548,.578,-.603],
+ [.289,.562,.576,-.617],[.438,.527,.532,-.564],[.551,.456,.46,-.477],
+ [.65,.349,.349,-.382],[.729,.213,.21,-.259],[.759,.003,.002,-.008]
+]
+function section(y){
+ let j=0
+ while(j<profile.length-2&&profile[j+1][0]<y)j++
+ const a=profile[j],b=profile[j+1],d=(y-a[0])/(b[0]-a[0])
+ const prev=profile[Math.max(0,j-1)],next=profile[Math.min(profile.length-1,j+2)]
+ return [1,2,3].map(k=>{
+  const da=(b[k]-prev[k])/(b[0]-prev[0]),db=(next[k]-a[k])/(next[0]-a[0])
+  return T.MathUtils.lerp(a[k],b[k],d*d*(3-2*d))+d*(1-d)*(b[0]-a[0])*((1-d)*da-d*db)
+ })
+}
+const bellCurve=(a,b)=>Math.exp(-a*a-b*b)
+function faceZ(x,y){
+ const [w,front,back]=section(y)
+ const flat=Math.sqrt(Math.max(0,1-(x/w)**2))
+ const bridge=.053*bellCurve(x/.065,(y+.136)/.17)
+ const nose=.081*bellCurve(x/.071,(y+.211)/.06)+.027*bellCurve((Math.abs(x)-.07)/.034,(y+.226)/.037)
+ const cheeks=.022*bellCurve((Math.abs(x)-.294)/.141,(y+.153)/.13)
+ const socket=-.012*bellCurve((Math.abs(x)-.226)/.145,(y-.025)/.057)
+ const lips=.017*bellCurve(x/.154,(y+.372)/.044)
+ return back*.45+front*.55+(front-back)*.45*(1.28*flat-.28*flat**3)+bridge+nose+cheeks+socket+lips
+}
+// Parametric patches share edge vertices. UVs can be replaced by projected skin coordinates.
+function patch(nx,ny,point){
+ const pos=[],uv=[],indices=[]
+ for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
+  const u=i/nx,v=j/ny,p=point(u,v)
+  pos.push(p[0],p[1],p[2]);uv.push(p[3]??u,p[4]??v)
+  const a=j*(nx+1)+i
+  if(j<ny&&i<nx)indices.push(a,a+1,a+nx+1,a+1,a+nx+2,a+nx+1)
+ }
+ const geom=new T.BufferGeometry()
+ geom.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+ geom.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ geom.setIndex(indices);geom.computeVertexNormals()
+ return geom
+}
+const faceMesh=patch(108,76,(u,v)=>{
+ const th=(u-.5)*tau,y=-.676+1.435*v,[w,f,b]=section(y)
+ const x=w*Math.sin(th),z=Math.cos(th)>=0?faceZ(x,y):b*.45+f*.55+(f-b)*.55*Math.cos(th)
+ return [x,y,z,Math.cos(th)>0?.5+x/1.36:.01,.5+y/1.55]
+})
+function paint(c,path,color,stroke=0){
+ let p=new Path2D(path)
+ if(stroke){c.lineJoin=c.lineCap='round';c.strokeStyle=color;c.lineWidth=stroke;c.stroke(p)}
+ else{c.fillStyle=color;c.fill(p)}
+}
+function ellipse(c,x,y,w,h,color){
+ c.fillStyle=color;c.beginPath();c.ellipse(x,y,w,h,0,0,tau);c.fill()
+}
+function soft(c,x,y,r,color){
+ const grad=c.createRadialGradient(x,y,0,x,y,r);grad.addColorStop(0,color);grad.addColorStop(1,color.slice(0,7)+'00')
+ ellipse(c,x,y,r,r,grad)
+}
+const skinMap=texture(1024,1024,c=>{
+ c.fillStyle='#ffc19b';c.fillRect(0,0,1024,1024)
+ c.translate(512,512);c.scale(1024/1360,1024/1550)
+ for(const sign of [-1,1]){
+  c.save();c.scale(sign,1)
+  soft(c,333,143,174,'#eb72594d')
+  soft(c,232,-8,160,'#9c51322d')
+  paint(c,'M67 -106 Q72 -150 230 -178 Q333 -190 406 -108 Q294 -146 231 -130 L84 -108Z','#2d2021')
+  paint(c,'M85 -123 Q235 -199 355 -146','#34211d',12)
+  paint(c,'M85 -108 Q190 -138 276 -133','#854a3d',5)
+  paint(c,'M30 239 Q58 224 87 237','#a45239',7)
+  c.restore()
+ }
+ soft(c,0,236,80,'#da5a4933')
+ ellipse(c,-308,252,7,7,'#834a39')
+ paint(c,'M-181 341 Q-24 393 175 329 Q100 394 34 408 Q-77 427 -181 341Z','#e2876e')
+ paint(c,'M-178 340 Q-124 352 -39 342 L-8 351 L23 342 Q105 346 175 329 Q70 376 -24 369 Q-142 359 -178 340Z','#b45948')
+ paint(c,'M-181 339 Q-44 383 175 328','#562721',14)
+ ellipse(c,-176,341,10,10,'#502320');ellipse(c,172,329,10,10,'#502320')
+ paint(c,'M-53 386 Q-1 396 53 380','#ffba97',7)
+})
+const complexion=new T.MeshStandardMaterial({map:skinMap,roughness:.84})
+const eyesPaint=[-1,1].map(sign=>new T.MeshStandardMaterial({
+ map:texture(384,216,(c,w,h)=>{
+  c.translate(w/2,h/2);c.scale(sign,1)
+  const almond='M-151 27 Q-107 -48 2 -52 Q107 -55 148 7 Q106 48 -8 53 Q-94 56 -151 27Z'
+  paint(c,'M-148 6 Q-60 -104 117 -42','#874f40',7)
+  paint(c,almond,'#fff9ed')
+  c.save();c.clip(new Path2D(almond))
+  ellipse(c,-18,0,65,65,'#231a1c')
+  ellipse(c,-18,13,54,53,'#563125')
+  ellipse(c,-18,37,45,20,'#935636')
+  ellipse(c,-18,-4,38,43,'#140f19')
+  paint(c,'M-150 28Q-54 -59 147 14L170 -65H-151Z','#32233754')
+  ellipse(c,-18-21*sign,-21,13,13,'#fffefa')
+  ellipse(c,-18+19*sign,21,5,5,'#ffe6b6')
+  c.restore()
+  paint(c,'M-160 42Q-136 -36 -50 -55 Q31 -92 121 -34 L163 6L137 10Q70 -43 4 -40 Q-105 -43 -160 42Z','#20161a')
+  paint(c,'M-116 43Q35 70 127 17','#5d322b',6)
+ }),transparent:true,depthWrite:false,roughness:.8,alphaTest:.02
+}))
+function tube(g,m,points,r,closed=false){
+ const path=new T.CatmullRomCurve3(points.map(v=>new T.Vector3(...v)),closed)
+ const mesh=shape(g,new T.TubeGeometry(path,points.length*3,r,7,closed),m)
+ mesh.castShadow=false;return mesh
+}
+function spectacles(head,s){
+ const x=s*.258,y=-.012
+ const frame=group(head,x,y,.63)
+ frame.rotation.y=s*.215
+ const border=[[-.193,.082],[-.153,.111],[.115,.12],[.192,.111],[.207,.076],[.192,-.069],[.172,-.108],[.124,-.12],[-.116,-.115],[-.158,-.097],[-.176,-.052]]
+ const outline=border.map(([x,y])=>[s*x,y,0])
+ tube(frame,rimGlass,outline,.0067,true)
+ const path=new T.Shape(border.map(([x,y])=>new T.Vector2(s*x,y)))
+ const glass=shape(frame,new T.ShapeGeometry(path),clearLens);glass.name="lens"
+ glass.renderOrder=2;glass.castShadow=false;glass.receiveShadow=false
+ tube(frame,rimGlass,[[s*.126,.104,.005],[s*.162,.07,.005],[s*.178,.05,.005]],.006)
+ box(frame,gold,s*.214,.042,0,.073,.043,.038,.01)
+ ball(frame,champagne,s*.196,.045,.024,.015)
+ box(frame,gold,-s*.188,.012,0,.044,.031,.027,.009)
+ tube(head,gold,[[s*.503,.031,.578],[s*.556,.019,.426],[s*.57,.017,.182],[s*.573,.021,.007]],.014)
+ tube(head,champagne,[[s*.493,.046,.578],[s*.552,.034,.423],[s*.56,.031,.294]],.006)
+}
+function portrait(head){
+ shape(head,faceMesh,complexion)
+ for(const s of [-1,1]){
+  const ear=group(head,s*.54,-.108,-.012)
+  ear.rotation.z=-s*.268
+  ball(ear,skin,0,0,0,.092,.194,.097)
+  ball(ear,earTone,s*.017,.004,.043,.073,.134,.063)
+  ball(ear,skin,-s*.016,-.04,.082,.038,.052,.044)
+  const eye=group(head,0,.002,0);eyes.push(eye)
+  const panel=patch(18,12,(u,v)=>{
+   const x=.229*s+(u-.5)*.415,y=(v-.5)*.219
+   return [x,y,faceZ(x,y)+.007]
+  })
+  const iris=shape(eye,panel,eyesPaint[s>0?1:0]);iris.name="eyelid"
+  iris.renderOrder=1;iris.castShadow=false;iris.receiveShadow=false
+  spectacles(head,s)
+ }
+ tube(head,gold,[[-.075,.012,.677],[-.045,.039,.695],[0,.045,.706],[.045,.039,.695],[.075,.012,.677]],.009)
+ coiffure(head)
+}
+// Swept, tapered locks with an off-centre part, layered over a close taper.
+const locks=[]
+function lock(a,b,c,d,width,depth,style=0){
+ const spine=new T.CubicBezierCurve3(...[a,b,c,d].map(p=>new T.Vector3(...p)))
+ const verts=[],colors=[],faces=[]
+ const hue=new T.Color([0x161522,0x1b1a26,0x23202c,0x14131d,0x292430][style%5])
+ const n=10,l=10
+ let prev
+ for(let i=0;i<=n;i++){
+  const step=i/n,pt=spine.getPoint(step),tangent=spine.getTangent(step)
+  const normal=pt.clone().sub(new T.Vector3(0,.12,-.055)).normalize()
+  let across=new T.Vector3().crossVectors(normal,tangent).normalize()
+  if(prev&&prev.dot(across)<0)across.negate()
+  prev=across
+  const out=new T.Vector3().crossVectors(tangent,across).normalize()
+  const size=.007+Math.pow(Math.sin(.57+2.57159*step),.74)*(1-.38*step)
+  for(let j=0;j<l;j++){
+   const angle=j*tau/l
+   const q=pt.clone().addScaledVector(across,Math.cos(angle)*size*width).addScaledVector(out,Math.sin(angle)*size*depth)
+   verts.push(...q.toArray())
+   const k=hue.clone().multiplyScalar((j===2?1.5:1)*(.85+.28*Math.sin(step*3)))
+   colors.push(k.r,k.g,k.b)
+   const x=l*i+j,y=l*i+(j+1)%l
+   if(i<n)faces.push(x,y,x+l,x+l,y,y+l)
+  }
+ }
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(verts,3))
+ geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ geo.setIndex(faces);geo.computeVertexNormals();locks.push(geo)
+}
+function createHair(){
+ for(let i=0;i<21;i++){
+  const angle=(i+1.8)*tau/24.5,s=Math.sin(angle),c=Math.cos(angle)
+  if(c>.69)continue
+  const end=.32*c+.024*Math.cos(i*32)
+  lock([.105,.662,-.143],[.55*s,.889,.51*c],[.674*s,.415,.69*c],[.569*s,end,.539*c],.194,.115,i%4)
+ }
+ // Forelock breaks to Blake's left. Keep the brows clear.
+ for(const [i,row] of [
+  [.18,.77,.15,-.27,.86,.48,-.64,.57,.47,-.68,.39,.16],
+  [.16,.78,.15,-.27,.88,.43,-.57,.589,.54,-.57,.206,.32],
+  [.158,.79,.251,-.227,.844,.501,-.53,.514,.637,-.421,.265,.471],
+  [.17,.769,.226,-.12,.856,.558,-.454,.622,.678,-.25,.254,.613],
+  [.215,.79,.274,-.067,.738,.601,-.31,.598,.684,-.109,.271,.646],
+  [.202,.755,.28,.034,.748,.616,-.228,.633,.708,-.004,.363,.681],
+  [.128,.721,.365,.29,.712,.664,.17,.522,.641,.283,.32,.573],
+  [.143,.752,.283,.421,.761,.572,.359,.485,.615,.405,.246,.494],
+  [.136,.774,.214,.562,.805,.374,.473,.433,.556,.586,.252,.308],
+  [.146,.711,.121,.541,.827,.386,.602,.562,.386,.689,.341,.129],
+  [.169,.773,.162,.082,.961,.06,-.248,.944,.084,-.406,.815,.11],
+  [.034,.749,.167,.052,.936,.12,.009,.952,.133,-.147,1.013,.216],
+  [.14,.761,.239,.335,.882,.176,.358,.935,.103,.292,.963,.049],
+  [.089,.778,.181,-.05,.895,.382,-.45,.886,.395,-.575,.753,.279],
+  [.172,.743,.215,.451,.88,.247,.519,.765,.358,.632,.746,.279],
+  [.08,.793,.194,-.18,.889,.556,-.41,.75,.541,-.598,.547,.484],
+  [.207,.766,.283,.041,.87,.594,-.127,.651,.729,-.161,.533,.741],
+  [.133,.745,.319,.231,.828,.61,.392,.621,.611,.383,.483,.629]
+ ].entries()){
+  const [a,b,c,d]=[0,3,6,9].map(k=>row.slice(k,k+3))
+  lock(a,b,c,d,i<10?.148:.103,i<10?.086:.067,i%4)
+  if(i<10){
+   const dx=i%2?.068:-.052
+   lock(a,[b[0]+dx,b[1]+.052,b[2]+.027],[c[0]+dx,c[1]+.029,c[2]+.045],[d[0]+dx,d[1]+.024,d[2]+.026],.044,.035,2)
+  }
+ }
+ lock([.18,.68,.304],[-.135,.849,.565],[-.438,.691,.668],[-.447,.44,.615],.092,.048,1)
+ lock([.026,.66,.42],[.228,.861,.513],[.338,.553,.658],[.183,.371,.655],.072,.062,2)
+ lock([.21,.746,.273],[.064,.886,.512],[-.12,.69,.695],[-.012,.355,.661],.066,.046,2)
+ lock([.09,.72,.24],[.255,.928,.501],[.438,.629,.629],[.624,.456,.415],.063,.056,1)
+ for(let s of [-1,1])for(let i=0;i<6;i++){
+  const y=.695-i*.068,z=.02+i*.047
+  lock([.295*s,y+.046,z],[.5*s,y+.169,z+.058],[.599*s,y+.13,z+.065],[(.622+.032*Math.sin(i*2))*s,y-.024,z*.79],.113,.064,i%4)
+ }
+ const hairGeo=mergeGeometries(locks)
+ for(const geo of locks)geo.dispose()
+ return hairGeo
+}
+const hairGeometry=createHair()
+const hairInk=new T.MeshStandardMaterial({vertexColors:true,roughness:.59,side:T.DoubleSide})
+const scalp=patch(52,24,(u,v)=>{
+ const a=(u-.5)*tau,x=Math.cos(a)
+ const line=.064+.477*x-.059*Math.cos(a*4)
+ const t=T.MathUtils.lerp(Math.asin((line-.164)/.734),Math.PI/2,v)
+ return [.592*Math.sin(a)*Math.cos(t),.164+.734*Math.sin(t),.681*x*Math.cos(t)-.045]
+})
+function coiffure(head){
+ shape(head,scalp,obsidian)
+ const top=shape(head,hairGeometry,hairInk)
+ top.receiveShadow=false
+ for(const s of [-1,1])ball(head,obsidian,.537*s,.221,.139,.05,.232,.11).rotation.z=s*.086
+}
+const collarGeometry=patch(288,24,(u,v)=>{
+ const t=tau*u,p=(v-.25)*tau
+ const r=.283+.072*Math.cos(p)+(.004+.003*Math.cos(p))*Math.cos(48*t)
+ return [Math.sin(t)*r,1.146+.148*Math.sign(Math.sin(p))*Math.abs(Math.sin(p))**.55-.045*Math.cos(t)+.014*Math.sin(t*2),r*.927*Math.cos(t)-.01]
+})
+const knit=new T.MeshStandardMaterial({color:0x22212b,roughness:.84})
+const chestMesh=patch(60,30,(u,v)=>{
+ const a=tau*u
+ const r=.485+.105*v+.018*Math.cos(6.5*v)-.367*Math.pow(v,15)
+ return [r*Math.sin(a),.052+1.079*v,r*(.69-.067*v)*Math.cos(a)]
+})
+function sweater(torso){
+ shape(torso,chestMesh,cloth)
+ ball(torso,cloth,0,.1,0,.521,.111,.368)
+ cyl(torso,skin,0,1.282,0,.203,.43,.207)
+ cyl(torso,cloth,0,1.094,0,.244,.209,.289).scale.z=.933
+ shape(torso,collarGeometry,knit)
+}
+
 function figure(parent,seated){
  const g=group(parent),torso=group(g,0,1.35,0)
- cyl(torso,blue,0,.54,0,.45,.89,.52).scale.z=.78;ball(torso,blue,0,.95,0,.45,.19,.354)
- ball(torso,blue,0,.14,0,.514,.148,.406)
- cyl(torso,0xeae5de,0,1.105,0,.23,.09)
- cyl(torso,skin,0,1.19,0,.18,.24)
- const head=group(torso,0,1.865,0)
- ball(head,skin,0,-.045,.018,.734,.674,.672)
- ball(head,hair,0,.14,-.126,.782,.753,.73)
- for(const s of [-1,1]){
- ball(head,skin,.715*s,-.105,0,.132,.166,.105)
- ball(head,0xe68768,.755*s,-.106,.078,.065,.09,.025)
- let eye=group(head,.275*s,-.082,.626);eyes.push(eye);eye.rotation.y=s*.31
- ball(eye,0x322127,0,0,.012,.065,.099,.046);ball(eye,0xffffff,.022,.042,.05,.019)
- let ring=shape(head,new T.TorusGeometry(.205,.016,9,40),black,.283*s,-.068,.68);ring.rotation.y=s*.23;ring.scale.y=.87
- line(head,black,[.487*s,-.02,.63],[.77*s,.005,.02],.018)
- line(head,hair,[s*.18,.145,.671],[s*.359,.114,.603],.032)
- ball(head,0xf48b76,s*.443,-.243,.506,.094,.035,.018).rotation.y=s*.67
- ball(head,hair,.650*s,.169,.175,.11,.31,.224).rotation.z=s*.13
- }
- line(head,black,[-.084,-.044,.73],[.084,-.044,.73],.019)
- const smile=shape(head,new T.TorusGeometry(.125,.017,8,28,1.48),0x8e463f,0,-.186,.64);smile.rotation.z=-2.31;smile.rotation.x=-.46
- for(let i=0;i<7;i++){
- const x=(i-3)*.182;ball(head,hair,x,.514-.052*Math.abs(i-3)+.052*Math.sin(i*5),.405-.055*Math.abs(i-3),.228,.29+.065*Math.cos(i*3),.225).rotation.z=-.45
- }
- ball(head,hair,-.12,.71,.139,.292,.26,.282);ball(head,hair,.24,.694,.01,.31,.22,.32)
+ const head=group(torso,0,1.951,0)
+ sweater(torso);portrait(head)
  const hands=[]
  for(const s of [-1,1]){
- const arm=group(torso,s*.43,.845,0)
+ const arm=group(torso,s*.47,.85,0)
  if(seated){
  if(s===-1){
- line(arm,blue,[0,0,0],[-.248,-.191,.098],.168)
- line(arm,skin,[-.235,-.192,.099],[-.364,-.247,.176],.117)
+ line(arm,cloth,[0,0,0],[-.248,-.191,.098],.168)
+ line(arm,cloth,[-.235,-.192,.099],[-.364,-.247,.176],.142)
  const hand=group(arm,-.355,-.24,.173);hands.push(hand)
- line(hand,skin,[0,0,0],[0,.467,0],.12)
+ line(hand,cloth,[0,0,0],[0,.331,0],.148);cyl(hand,knit,0,.39,0,.121,.15,.138)
  const palm=group(hand,0,.562,0);ball(palm,skin,0,0,0,.144,.166,.101)
  hand.palm=palm
  }else{
- line(arm,blue,[0,0,0],[.157,-.267,.133],.169)
- line(arm,skin,[.157,-.256,.132],[.11,-.497,.465],.124)
+ line(arm,cloth,[0,0,0],[.157,-.267,.133],.169)
+ line(arm,cloth,[.157,-.256,.132],[.11,-.46,.392],.137)
  ball(arm,skin,.091,-.502,.532,.146,.117,.169)
  }
  line(g,black,[.236*s,1.469,.03],[.35*s,1.415,.782],.217)
  line(g,black,[.35*s,1.415,.785],[.36*s,.651,.89],.192)
  }else{
- line(arm,blue,[0,0,0],[s*.156,-.29,.014],.172)
- line(arm,skin,[s*.185,-.36,.012],[s*.227,-.832,.08],.12)
- ball(arm,skin,s*.228,-.922,.073,.137,.162,.131)
+ line(arm,cloth,[0,0,0],[s*.156,-.29,.014],.172)
+ line(arm,cloth,[s*.155,-.28,.016],[s*.183,-.718,.06],.145);cyl(arm,knit,s*.186,-.782,.066,.143,.167,.118)
+ ball(arm,skin,s*.19,-.952,.078,.118,.152,.111)
  line(g,black,[.232*s,1.49,0],[.282*s,.374,.015],.216)
  }
  const x=s*(seated?.36:.282),z=seated?.92:.04
@@ -281,7 +521,7 @@ void main(){vec4 world=modelMatrix*vec4(position,1.);h=world.y; norm=normalize(n
 fragmentShader:`varying vec3 norm;varying vec3 view;varying float h;uniform float scan;
 void main(){if(h>scan)discard;float rim=pow(1.-abs(dot(normalize(norm),normalize(view))),2.2);float bands=.5+.5*sin(h*185.);gl_FragColor=vec4(mix(vec3(.025,.38,.76),vec3(.17,.99,1.),rim+.11*bands),.54+.44*rim+.07*bands);}`,transparent:true,depthWrite:false})
 const duplicate=stand.g.clone(true)
-duplicate.traverse(o=>{if(o.isMesh){o.material=holo;o.castShadow=false;o.receiveShadow=false}})
+duplicate.traverse(o=>{if(o.isMesh){if(o.name==="eyelid"||o.name==="lens")o.visible=false;o.material=holo;o.castShadow=false;o.receiveShadow=false}})
 lab.add(duplicate)
 const plane=new T.Plane(new T.Vector3(0,1,0),0)
 const clipped=new Map()
@@ -342,7 +582,7 @@ for(let i=0;i<3;i++){
 }
 const dial=el('.daylight'),greet=el('.greet'),extras=el('.stops'),wrapper=el('.hero')
 let night=0,target=0,prev=-1,hello=0,signal=0,signalTime=0
-const deskPins=[['.book-pin',study,[-3.04,4.68,-.5]],['.bot-pin',study,[3.25,3.47,.07]],['.gym-pin',weight,[-.08,.22,.151]],['.greet',office,[-.185,3.08,1.71]]].map(([id,obj,pt])=>({button:el(id),obj,v:new T.Vector3(...pt)}))
+const deskPins=[['.book-pin',study,[-3.04,4.68,-.5]],['.bot-pin',study,[3.25,3.47,.07]],['.gym-pin',weight,[-.08,.22,.151]],['.greet',office,[-.185,3.217,1.71]]].map(([id,obj,pt])=>({button:el(id),obj,v:new T.Vector3(...pt)}))
 const projected=new T.Vector3()
 for (const [i,{button}] of deskPins.entries()){
  function point(){signal=i+1;signalTime=t}
@@ -362,7 +602,7 @@ function setup(div,scene,labMode){
  r.setPixelRatio(ratio());r.setSize(w,h,false)
  height=labMode?Math.max(5.25,3.4/asp):Math.max(innerWidth<=760?8.69:8.64,(innerWidth<=760?8.95:11.56)/asp)
  Object.assign(cam,{top:height/2,bottom:-height/2,right:height*asp/2,left:-height*asp/2});cam.updateProjectionMatrix()
- if(labMode){cam.position.set(.6,3.8,10);cam.lookAt(0,1.945,0)}
+ if(labMode){cam.position.set(.6,3.8,10);cam.lookAt(0,2.074,0)}
  else{cam.position.set(4.72,7.36,12.65);cam.lookAt(innerWidth<=760?-.21:-.96,2.52,.38)}
  }
  resize()
@@ -402,7 +642,7 @@ function pose(){
  chair.rotation.y=coder.g.rotation.y-Math.PI
  coder.torso.rotation.y=-.397+.051*mx
  coder.torso.position.y=1.35+.023*Math.sin(t*2.22)+lean
- coder.head.rotation.set(-.164+.052*Math.sin(t*1.17)+my*.108,-.325+.088*Math.cos(t*.72)+mx*.294,-.059+greeting*.083*Math.cos(t*5))
+ coder.head.rotation.set(-.268+.052*Math.sin(t*1.17)+my*.108,-.315+.055*Math.cos(t*.72)+mx*.294,-.059+greeting*.083*Math.cos(t*5))
  coder.hands[0].rotation.z=.418+greeting*.341*Math.sin((t-hello)*9.12)+.05*Math.sin(t*2.52)
  coder.hands[0].rotation.x=.175-.09*greeting
  const hover=playing&&signal===2
@@ -442,7 +682,7 @@ function draw(now){
  if(!b)b=setup(scanner,lab,true)
  let step=Math.min(1,Math.max(0,(innerHeight*.04-bounds.top)/Math.max(1,bounds.height-innerHeight)))
  const s=playing&&bounds.height>innerHeight+2?step:.36
- scan.value=4.2*s;plane.constant=-scan.value;bar.position.y=scan.value;bar.visible=s>.01&&s<.99
+ scan.value=4.4*s;plane.constant=-scan.value;bar.position.y=scan.value;bar.visible=s>.01&&s<.99
  stand.g.rotation.y=duplicate.rotation.y=.28*Math.sin(t*.77)+mx*.21
  el('#percent').textContent=String(Math.round(s*100)).padStart(3,'0')
  dots.rotation.y=t*.16;orbits.visible=bar.visible
