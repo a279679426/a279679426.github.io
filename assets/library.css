@@ -107,3 +107,13 @@
  .chapters span{display:none}
  .chapters a{padding-block:10px}
 }
+.chapters{display:grid;grid-template-columns:repeat(9,max-content);justify-content:space-between;gap:0;font-size:clamp(14px,1.12vw,16px)}
+@media(max-width:1280px){
+ .chapters span{display:none}
+ .chapters b{display:inline;font-weight:inherit}
+}
+@media(max-width:920px){
+ .chapters{grid-template-columns:repeat(3,1fr);justify-items:center;font-size:clamp(13px,3.8vw,16px);padding-top:12px}
+ .chapters a{padding:10px 0}
+}
+.post,.entry{overflow-wrap:anywhere}

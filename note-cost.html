@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我让 AI 自动找值得回复的帖子，为什么后来又想把定时任务停掉？ · Blake</title><meta name="description" content="翻到 X 回复工具那次对话，前后两句特别有意思。第一句是“定时任务先不暂停吧”，下一句就变成“定时任务先暂停吧”。两句话后面跟着同一个问题，怎么把消耗降下来？">
+<link rel="canonical" href="https://a279679426.github.io/note-cost.html"><link rel="alternate" hreflang="zh-CN" href="https://a279679426.github.io/note-cost.html"><link rel="alternate" hreflang="en" href="https://a279679426.github.io/en/note-cost.html">
+<meta property="og:title" content="我让 AI 自动找值得回复的帖子，为什么后来又想把定时任务停掉？"><meta property="og:description" content="翻到 X 回复工具那次对话，前后两句特别有意思。第一句是“定时任务先不暂停吧”，下一句就变成“定时任务先暂停吧”。两句话后面跟着同一个问题，怎么把消耗降下来？"><meta property="og:url" content="https://a279679426.github.io/note-cost.html">
+<link rel="icon" href="assets/blake.svg"><link rel="alternate" type="application/rss+xml" title="经验" href="feed.xml">
+<link rel="stylesheet" href="assets/blake.css?v=library"><link rel="stylesheet" href="assets/library.css?v=essays2">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "url": "https://a279679426.github.io/note-cost.html", "headline": "我让 AI 自动找值得回复的帖子，为什么后来又想把定时任务停掉？", "description": "翻到 X 回复工具那次对话，前后两句特别有意思。第一句是“定时任务先不暂停吧”，下一句就变成“定时任务先暂停吧”。两句话后面跟着同一个问题，怎么把消耗降下来？", "inLanguage": "zh-CN", "author": {"@type": "Person", "name": "郑丁铭", "url": "https://a279679426.github.io/"}}</script>
+</head><body class="reading">
+<header class="wrap mast"><a class="by" href="index.html"><img src="assets/blake.svg" alt="">Blake</a>
+<div><a href="projects.html">项目</a><a href="library.html">经验</a><a href="en/note-cost.html" class="lang">EN</a></div></header>
+<main class="wrap"><article class="post"><a class="back" href="development.html">← AI 开发</a>
+<h1>我让 AI 自动找值得回复的帖子，为什么后来又想把定时任务停掉？</h1><div class="signature">郑丁铭 · Blake &nbsp; / &nbsp; <a href="development.html">AI 开发</a></div>
+<p class="opening">翻到 X 回复工具那次对话，前后两句特别有意思。第一句是“定时任务先不暂停吧”，下一句就变成“定时任务先暂停吧”。两句话后面跟着同一个问题，怎么把消耗降下来？</p><h2>结论</h2>
+<p>我会先算一条自己真愿意发出去的回复花了多少。只盯着一次调用花了多少，很容易漏掉前面看了几十条不相关的内容，也看不出后面有多少草稿被我整段删掉。</p>
+<h2>为什么</h2>
+<p>这个工具最初想省的是我自己找帖、读上下文、判断有没有值得补充的内容所花的时间。假设它每轮找到二十条消息，每条都读完上下文，再写一条中英文回复。我醒来一看，十九条我都没什么想说的，剩下一条还得自己改。</p>
+<p>这时候就算把生成回复的模型费用砍掉一半，我还是要读二十条候选。更麻烦的是，下一轮碰到同一条热门消息，它要是没认出来，还会重新读、重新写。账单里是两次工作，我手里只有同一个话题。</p>
+<p>当时我还问过，消耗会不会主要出在让 AI 操作电脑上。光凭感觉没法下结论。页面看了几遍、模型收了多少文字和图片、最后写了多少字，要分开记才查得出来。</p>
+<h2>怎么做</h2>
+<p>我会先挑一批已经看过的公开帖子，离线做两轮对照。第一轮沿用原流程。第二轮先按链接排掉重复的，只读标题和必要的几句，留下我能补充真实经验的内容，再给这些帖子补足上下文。</p>
+<p>比如有人问“哪个工具最好”，我没用过他的场景，就跳过。有人在问为什么自动字幕吃掉前一句尾音，我手里刚好有检查接缝的方法，这时再仔细看他原来怎么剪。</p>
+<p>最后记下两轮各读了几条、漏掉几条值得回的、我最后愿意保留几句、自己花了多久。要是省了调用费，却漏掉唯一一条我能认真回答的问题，那一步筛选就得改。等我看懂这张账单，再决定任务多久跑一次。</p>
+
+<aside><h2>接着读</h2><a class="next" href="note-backups.html">文件夹还在，为什么我还要备份跟 AI 聊过的话？ →</a><a href="x-reply-kit.html">不登录 X，怎么用 Python 挑出值得回复的推文？ ↗</a></aside>
+<a class="under" href="library.html?type=notes">全部经验 →</a></article></main>
+<div class="wrap end"><a href="index.html">← 返回主页</a><a href="feed.xml">RSS ↗</a><a href="index.html#contact">联系合作 ↗</a></div></body></html>

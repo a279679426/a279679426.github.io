@@ -1,0 +1,143 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI engineering · Blake</title><meta name="description" content="I trace model inputs, workflow decisions and usage costs through the tools I work on.">
+<link rel="canonical" href="https://a279679426.github.io/en/development.html"><link rel="alternate" hreflang="zh-CN" href="https://a279679426.github.io/development.html"><link rel="alternate" hreflang="en" href="https://a279679426.github.io/en/development.html">
+<meta property="og:title" content="AI engineering"><meta property="og:description" content="I trace model inputs, workflow decisions and usage costs through the tools I work on."><meta property="og:url" content="https://a279679426.github.io/en/development.html">
+<link rel="icon" href="../assets/blake.svg"><link rel="alternate" type="application/rss+xml" title="Field notes" href="feed.xml">
+<link rel="stylesheet" href="../assets/blake.css?v=library"><link rel="stylesheet" href="../assets/library.css?v=essays2">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "url": "https://a279679426.github.io/en/development.html", "headline": "AI engineering", "description": "I trace model inputs, workflow decisions and usage costs through the tools I work on.", "inLanguage": "en", "author": {"@type": "Person", "name": "Dingming Zheng", "url": "https://a279679426.github.io/en/"}}</script>
+</head><body class="reading">
+<header class="wrap mast"><a class="by" href="index.html"><img src="../assets/blake.svg" alt="">Blake</a>
+<div><a href="projects.html">Projects</a><a href="library.html">Field notes</a><a href="../development.html" class="lang">中</a></div></header>
+<main class="wrap"><div role="navigation" class="chapters" aria-label="Topics"><a href="library.html" aria-label="All"><span>All</span><b>All</b></a><a href="growth.html" aria-label="Growth"><span>Growth</span><b>Growth</b></a><a href="creator-ip.html" aria-label="Creator journal"><span>Creator journal</span><b>Creator</b></a><a href="business.html" aria-label="AI at work"><span>AI at work</span><b>AI at work</b></a><a href="development.html" aria-current="page" aria-label="AI engineering"><span>AI engineering</span><b>AI dev</b></a><a href="fde.html" aria-label="FDE fieldwork"><span>FDE fieldwork</span><b>FDE</b></a><a href="products.html" aria-label="Product decisions"><span>Product decisions</span><b>Products</b></a><a href="web3.html" aria-label="Web3 & hackathons"><span>Web3 & hackathons</span><b>Web3</b></a><a href="reflections.html" aria-label="Reflections"><span>Reflections</span><b>Reflections</b></a></div>
+<section class="journal development"><div><h1>AI engineering</h1><p>I trace model inputs, workflow decisions and usage costs through the tools I work on.</p></div><img src="../assets/journal-development.svg" width="250" height="178" alt=""></section>
+<div id="catalog" class="subset"><div class="filters" hidden>
+<label class="finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg><input type="search" aria-label="Search this topic" placeholder="Search this topic"></label></div>
+<div class="catalog-meta"><p role="status" id="results">6 entries</p><a href="feed.xml">Subscribe via RSS ↗</a></div>
+<div id="nothing" hidden><h3>No matches</h3><button class="under">Clear search and filters</button><a href="library.html">Browse all</a></div>
+<a class="entry" data-type="notes" data-key=" AI开发 # Does that jewelry design control actually do anything?
+
+After a new set of controls appeared, I asked whether they worked or were just decoration. A highlighted button tells me very little about what reached the model.
+
+## Takeaway
+
+I follow a setting from the screen to the outgoing request, the model input and the generated design. The first broken link tells me what to fix.
+
+## Why
+
+Change gold to silver and the second ring might look paler. Lighting could explain that. A fresh generation could change the entire shape. Even if the backend accepts silver, an old template might still specify warm gold at the end of the prompt.
+
+## How to try it
+
+Start with a fictional brief and vary only the material. Compare sanitized requests locally before paying for an image. Inspect the assembled instructions and reference image. If the reference shows gold, specify which details the design should retain. Clear the setting and test whether the previous choice leaks through.
+
+Finally, show several unlabeled samples to the designer. Can she identify the change and the features that should remain stable? If the request is correct but the effect varies, say exactly that in the product description." href="note-real-control.html"><span>01</span><div><h3>Does that jewelry design control actually do anything?</h3><p>After a new set of controls appeared, I asked whether they worked or were just decoration. A highlighted button tells me very little about what reached the model.</p></div><i aria-hidden="true">↗</i></a>
+<a class="entry" data-type="notes" data-key=" AI开发 # Does this workflow need an agent? Find the words “it depends”
+
+While studying AI architecture, I summarized retrieval, workflows and agents as missing knowledge, predictable steps and dynamic decisions. That last phrase needed an example.
+
+## Takeaway
+
+Write out the human process. At every “it depends,” ask what information matters and which action changes when the answer changes.
+
+## Why
+
+For a résumé, reading the job description, finding relevant projects, matching claims to evidence and exporting a document can follow a fixed sequence. Searching approved records to locate evidence of deployment adds a retrieval problem.
+
+Now suppose the résumé claims launch experience, the only record is a local demo and the applicant recalls doing tests. Should the tool search again, ask the applicant or choose another example? New information determines the next move.
+
+## How to try it
+
+I’d prepare three tests. Complete evidence should produce a draft. Unclear responsibility needs a question. Conflicting evidence needs explicit review.
+
+Try writing simple rules for those branches. I’d delegate bounded choices to an agent when the available actions genuinely vary with intermediate findings. If evidence runs out, leave the claim open. The applicant will have to defend every sentence in an interview." href="note-which-agent.html"><span>02</span><div><h3>Does this workflow need an agent? Find the words “it depends”</h3><p>While studying AI architecture, I summarized retrieval, workflows and agents as missing knowledge, predictable steps and dynamic decisions. That last phrase needed an example.</p></div><i aria-hidden="true">↗</i></a>
+<a class="entry" data-type="notes" data-key=" AI开发 # Why I wanted to pause my automated reply research
+
+Two messages in my X reply project went from keeping a scheduled task running to pausing it. I was asking the same question both times. Where was all the usage going?
+
+## Takeaway
+
+Measure the cost of one reply I’d actually stand behind, including irrelevant research and the drafts I delete.
+
+## Why
+
+Imagine twenty candidates per run. The system reads every conversation and drafts twenty bilingual replies. I wake up with one useful topic and nineteen distractions. Even halving generation costs leaves me with twenty things to read.
+
+If the next run encounters the same popular post and misses the duplicate, the bill covers two passes over one conversation.
+
+## How to try it
+
+I’d run two offline trials on previously reviewed public posts. Keep the original workflow for one. In the other, remove duplicate links, read only enough to shortlist and restore full context before drafting.
+
+I’d skip a broad tool recommendation outside my experience. A question about automatic captions clipping syllables is one I can answer with a concrete check. Compare reading volume, useful posts missed, words retained and my editing time. A cheaper filter that loses the only valuable question needs another pass." href="note-cost.html"><span>03</span><div><h3>Why I wanted to pause my automated reply research</h3><p>Two messages in my X reply project went from keeping a scheduled task running to pausing it. I was asking the same question both times. Where was all the usage going?</p></div><i aria-hidden="true">↗</i></a>
+<a class="entry" data-type="notes" data-key=" AI开发 # The project folder survived. Why save the conversations?
+
+When working on local backups, I kept asking whether sessions were saved and how to continue a conversation on another computer. Files alone might leave me wondering why we changed them.
+
+## Takeaway
+
+I check three things separately. Can I read the conversation, find its referenced files and resume work in a compatible environment? Each needs its own verification.
+
+## Why
+
+Organizing this site gave me a perfect example. A vocabulary list preserved sections about identity, competition and relationships. My most useful essay started with a question I asked afterwards about when to yield. That question was absent from the finished document.
+
+The reverse happens too. A message says “look at this image.” Six months later those words are useless without the screenshot.
+
+## How to try it
+
+Choose a memorable phrase from an old exchange and find it in the readable copy. Check nearby file references away from their original folders. Can I reconstruct what we chose, what we rejected and the next step?
+
+Test session restoration separately while keeping existing records intact. Demonstrate public backup tools with fictional material. Sometimes the most valuable thing I recover is the reason we abandoned an approach I’m about to try again." href="note-backups.html"><span>04</span><div><h3>The project folder survived. Why save the conversations?</h3><p>When working on local backups, I kept asking whether sessions were saved and how to continue a conversation on another computer. Files alone might leave me wondering why we changed them.</p></div><i aria-hidden="true">↗</i></a>
+<a class="entry" data-type="notes" data-key="Skill 智能体 Agent 知识库 提示词 AI开发 # When is a good prompt worth turning into a Skill?
+
+Someone asks you to design a ring. The first image looks beautiful. Tomorrow a second person arrives with a different budget, occasion and taste. How much of yesterday’s success can you reuse?
+
+## Takeaway
+
+I turn a process into a Skill once I can explain which questions to ask, when to pause and how to judge the result. Think of it as a short operating manual for an AI assistant. Its value becomes clear when a different person walks in.
+
+## Why
+
+People casually add important constraints during a conversation. A client likes simple designs. You ask whether she wears gloves. She does, and her previous ring kept catching on sweaters. You lower the profile of the setting. She’s pleased, so you save the final image prompt.
+
+A week later a friend wants a ring for a formal dinner. You reuse the prompt and get another small, low-profile design. Your friend wanted something visible from across the room. The final prompt preserved one client’s choice while losing the reason behind it.
+
+The question about gloves is worth saving. It made “simple” specific enough to check. For another person I might ask, “When will you wear it? What bothered you about the last piece of jewelry you wore?”
+
+## How to try it
+
+**Read a successful conversation backwards.** Identify the sentence that changed the design. Write down what the client added and what you changed in response. “I type all day and worry about discomfort” suggests comparing side profiles and how the band feels between fingers.
+
+**Split the work into two decisions.** Ask about the occasion, budget, lead time and one non-negotiable detail. Offer two directions with a trade-off for each. Once the client chooses, write the image instructions. Reserve judgments about comfort and construction for a physical prototype.
+
+**Give the Skill three tests.** Repeat the commuting scenario to check the sweater constraint. Switch to the evening occasion and ask it to explain why a bolder design could work. Finally, omit the budget and see if it invents a price.
+
+If it fails the third test, add a rule to ask for an acceptable range when the budget is missing. Rerun all three. I want to know both that the new issue is fixed and that the parts I liked still work." href="note-skill.html"><span>05</span><div><h3>When is a good prompt worth turning into a Skill?</h3><p>Someone asks you to design a ring. The first image looks beautiful. Tomorrow a second person arrives with a different budget, occasion and taste. How much of yesterday’s success can you reuse?</p></div><i aria-hidden="true">↗</i></a>
+<a class="entry" data-type="notes" data-key="公众号 RSS WeChat AI 热点 简报 AI开发 # Why I start an AI newsletter with two fictional stories
+
+It’s eight in the morning. Two headlines in the WeChat preview are identical. You have ten minutes. Do you rewrite the prompt, fetch fresh sources or open the input file?
+
+## Takeaway
+
+I start with two easy-to-distinguish fictional stories. Once the headlines, summaries and links consistently match, I bring in real sources and a model. My AI Daily Digest project includes an exercise you can run without connecting a publishing account.
+
+## Why
+
+A collector saves the stories, a model condenses them and a template displays the headlines and links. The same symptom can come from several different stages.
+
+Suppose a software company publishes a release announcement and two outlets cover the same feature. The headlines differ, but you have an editorial decision to make about how many stories the reader needs. Now imagine two unrelated stories in the input file and a template that repeats the first headline in both slots. Switching feeds five times could leave that bug intact.
+
+Fetching new stories for every test also changes the conditions. A cleaner result could simply mean today’s stories have shorter titles, fewer duplicates or complete bylines. A fixed pair gives me something to compare tomorrow’s changes against.
+
+## How to try it
+
+**Check the simplest facts first.** Set up the project as described in its guide. Run `python preview.py` from the project directory, open `preview/index.html` and select `2025-01-06`. Count the entries and compare each headline, summary and link with the input. The sample URLs are there to check that each entry gets the right address.
+
+**Make one deliberate change.** In a copy of the sample, prepend “Test two” to the second headline. Regenerate and refresh. If both headlines change, check which item the template reads. If neither changes, check the input path and the date you opened.
+
+**Restore one moving part at a time.** Add real sources while keeping the layout fixed. Trace overlapping coverage to the original announcement and see whether a second outlet adds hands-on testing. Then enable model summaries and check each date, number and eligibility condition against the original.
+
+If the announcement says “a pilot for selected users this week” and the summary promises everyone access today, send it back. Before publishing, I read the issue on my phone and follow the link to the exact passage a reader would need to verify it." href="note-digest.html"><span>06</span><div><h3>Why I start an AI newsletter with two fictional stories</h3><p>It’s eight in the morning. Two headlines in the WeChat preview are identical. You have ten minutes. Do you rewrite the prompt, fetch fresh sources or open the input file?</p></div><i aria-hidden="true">↗</i></a>
+</div><script src="../assets/library.js?v=essays2" defer></script></main>
+<div class="wrap end"><a href="index.html">← Home</a><a href="feed.xml">RSS ↗</a><a href="index.html#contact">Contact ↗</a></div></body></html>

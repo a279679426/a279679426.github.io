@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>这个需求要上 Agent 吗？我会先把流程里那句“看情况”找出来 · Blake</title><meta name="description" content="我学 AI 架构时，给自己写过三行答案。“是否需要 RAG：看知识缺口 是否需要 Workflow：看确定性流程 是否需要 Agent：看动态决策”。隔了一段时间再看，我发现自己最需要解释的就是最后四个字。">
+<link rel="canonical" href="https://a279679426.github.io/note-which-agent.html"><link rel="alternate" hreflang="zh-CN" href="https://a279679426.github.io/note-which-agent.html"><link rel="alternate" hreflang="en" href="https://a279679426.github.io/en/note-which-agent.html">
+<meta property="og:title" content="这个需求要上 Agent 吗？我会先把流程里那句“看情况”找出来"><meta property="og:description" content="我学 AI 架构时，给自己写过三行答案。“是否需要 RAG：看知识缺口 是否需要 Workflow：看确定性流程 是否需要 Agent：看动态决策”。隔了一段时间再看，我发现自己最需要解释的就是最后四个字。"><meta property="og:url" content="https://a279679426.github.io/note-which-agent.html">
+<link rel="icon" href="assets/blake.svg"><link rel="alternate" type="application/rss+xml" title="经验" href="feed.xml">
+<link rel="stylesheet" href="assets/blake.css?v=library"><link rel="stylesheet" href="assets/library.css?v=essays2">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "url": "https://a279679426.github.io/note-which-agent.html", "headline": "这个需求要上 Agent 吗？我会先把流程里那句“看情况”找出来", "description": "我学 AI 架构时，给自己写过三行答案。“是否需要 RAG：看知识缺口 是否需要 Workflow：看确定性流程 是否需要 Agent：看动态决策”。隔了一段时间再看，我发现自己最需要解释的就是最后四个字。", "inLanguage": "zh-CN", "author": {"@type": "Person", "name": "郑丁铭", "url": "https://a279679426.github.io/"}}</script>
+</head><body class="reading">
+<header class="wrap mast"><a class="by" href="index.html"><img src="assets/blake.svg" alt="">Blake</a>
+<div><a href="projects.html">项目</a><a href="library.html">经验</a><a href="en/note-which-agent.html" class="lang">EN</a></div></header>
+<main class="wrap"><article class="post"><a class="back" href="development.html">← AI 开发</a>
+<h1>这个需求要上 Agent 吗？我会先把流程里那句“看情况”找出来</h1><div class="signature">郑丁铭 · Blake &nbsp; / &nbsp; <a href="development.html">AI 开发</a></div>
+<p class="opening">我学 AI 架构时，给自己写过三行答案。“是否需要 RAG：看知识缺口 是否需要 Workflow：看确定性流程 是否需要 Agent：看动态决策”。隔了一段时间再看，我发现自己最需要解释的就是最后四个字。</p><h2>结论</h2>
+<p>我会先把人平时怎么做这件事写下来。每写到“看情况”就停一下，追问看的是哪条信息，情况变了以后，下一步到底会换成什么。很多刚听起来很聪明的需求，到这里已经能拆成几个很朴素的动作。</p>
+<h2>为什么</h2>
+<p>比如给学生做一份按岗位调整的简历。第一步读岗位描述，第二步看已有项目，第三步找出能支撑岗位要求的事实，最后导出文件。哪一份简历都要过这几步，顺序很清楚，直接写成固定流程就行。</p>
+<p>如果学生有几十份项目记录，里面哪一份能证明他真的做过部署？这时需要从获准使用的材料里找出那一段，连文件名一起带回来。常说的检索增强生成，用在这里最直观的好处就是学生能回去核对。</p>
+<p>接下来才可能出现难题。简历里写“参与上线”，项目记录只有一段本地演示，学生又说自己只负责测试。现在要决定是继续找记录、追问本人，还是干脆换一段证据更足的经历。这个决定会改变下一步。</p>
+<h2>怎么做</h2>
+<p>我会把这三个例子分别做成测试。一份证据齐全，应该直接出稿。一份只有相关资料，没有本人分工，先问清楚。一份材料互相冲突，把矛盾列出来，让本人确认。</p>
+<p>再看“看情况”的部分能不能写成两三条明确规则。能写清的就先照规则走。只有走哪条路确实取决于中间查到了什么，而且下一步可选动作很多时，我才会让智能体在限定范围里自己选。</p>
+<p>最后给它留一个出口。找不到证据就把那句话空下来。人家要拿简历去面试，我宁可多留一个问题，也不愿让学生在现场解释一段自己从没做过的工作。</p>
+
+<aside><h2>接着读</h2><a class="next" href="note-cost.html">我让 AI 自动找值得回复的帖子，为什么后来又想把定时任务停掉？ →</a><a href="jd-resume-studio.html">怎么从岗位截图提取 JD，挑出匹配的简历经历？ ↗</a></aside>
+<a class="under" href="library.html?type=notes">全部经验 →</a></article></main>
+<div class="wrap end"><a href="index.html">← 返回主页</a><a href="feed.xml">RSS ↗</a><a href="index.html#contact">联系合作 ↗</a></div></body></html>

@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>接入一个外部 Agent，填个网址为什么还不够？ · Blake</title><meta name="description" content="我当时跟队友讨论平台怎么接外部服务，问得特别直接，“把调用协议固定死这个是啥意思，都用https协议不就好了”。我想把接入表做得简单一点，最好用户留个地址就能用。">
+<link rel="canonical" href="https://a279679426.github.io/note-agent-url.html"><link rel="alternate" hreflang="zh-CN" href="https://a279679426.github.io/note-agent-url.html"><link rel="alternate" hreflang="en" href="https://a279679426.github.io/en/note-agent-url.html">
+<meta property="og:title" content="接入一个外部 Agent，填个网址为什么还不够？"><meta property="og:description" content="我当时跟队友讨论平台怎么接外部服务，问得特别直接，“把调用协议固定死这个是啥意思，都用https协议不就好了”。我想把接入表做得简单一点，最好用户留个地址就能用。"><meta property="og:url" content="https://a279679426.github.io/note-agent-url.html">
+<link rel="icon" href="assets/blake.svg"><link rel="alternate" type="application/rss+xml" title="经验" href="feed.xml">
+<link rel="stylesheet" href="assets/blake.css?v=library"><link rel="stylesheet" href="assets/library.css?v=essays2">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "url": "https://a279679426.github.io/note-agent-url.html", "headline": "接入一个外部 Agent，填个网址为什么还不够？", "description": "我当时跟队友讨论平台怎么接外部服务，问得特别直接，“把调用协议固定死这个是啥意思，都用https协议不就好了”。我想把接入表做得简单一点，最好用户留个地址就能用。", "inLanguage": "zh-CN", "author": {"@type": "Person", "name": "郑丁铭", "url": "https://a279679426.github.io/"}}</script>
+</head><body class="reading">
+<header class="wrap mast"><a class="by" href="index.html"><img src="assets/blake.svg" alt="">Blake</a>
+<div><a href="projects.html">项目</a><a href="library.html">经验</a><a href="en/note-agent-url.html" class="lang">EN</a></div></header>
+<main class="wrap"><article class="post"><a class="back" href="web3.html">← Web3 与黑客松</a>
+<h1>接入一个外部 Agent，填个网址为什么还不够？</h1><div class="signature">郑丁铭 · Blake &nbsp; / &nbsp; <a href="web3.html">Web3 与黑客松</a></div>
+<p class="opening">我当时跟队友讨论平台怎么接外部服务，问得特别直接，“把调用协议固定死这个是啥意思，都用https协议不就好了”。我想把接入表做得简单一点，最好用户留个地址就能用。</p><h2>结论</h2>
+<p>后来我把问题拆开了。登记一个服务地址，只要知道往哪里找。要让平台真的把悬赏任务交给它，还得知道怎么发任务、怎么读回答，以及出现什么信号才能告诉用户已经完成。</p>
+<h2>为什么</h2>
+<p>举个最简单的例子。甲服务希望收到一段任务描述，处理完直接交回一个表格。乙服务还要知道输出语言、交付格式，第一次响应只会给一个排队编号。两个地址都能访问，收到消息也都很快。平台要是看到有回复就把订单标成完成，用户点开乙服务的结果，只得到一串编号。</p>
+<p>再往下走，验证者也麻烦。甲给了一份文件，乙过一会儿给一个下载地址。到底哪一个算本次提交，哪一个只是进度通知？如果每次都得回去翻原始对话，用户眼里看似简单的一个输入框，其实把工作全推到了后面。</p>
+<p>我这才意识到，自己当时同时在替两种人做设计。提供服务的人希望少填一点，负责接单和验收的人希望每个结果都看得懂。这两个愿望可以同时满足一部分。</p>
+<h2>怎么做</h2>
+<p>我会先让接入方拿一个虚构任务，给出请求样例和三种回复。顺利做完是什么样，处理中是什么样，材料不够又是什么样。让前端同事只看样例画出三个页面。要是他分不清哪一页该显示交付物，就说明还有话没说透。</p>
+<p>接着选一种大家共用的格式。愿意按这个格式提供服务的，注册时就能少填几项。已经有自己格式的，接入时把每个字段的对应关系写清楚，别让下单的人管这些差异。</p>
+<p>最后跑一次只返回排队编号的例子。页面老老实实告诉用户还在处理，我才放心让它继续往下一步走。</p>
+
+<aside><p class="signature context">记录团队项目当时的设计讨论，文中示例为模拟场景。</p><h2>接着读</h2><a class="next" href="note-council.html">追光者的 AI 投资委员会，第二轮到底谁质疑谁？ →</a><a href="bountyland.html">BountyLand ↗</a></aside>
+<a class="under" href="library.html?type=notes">全部经验 →</a></article></main>
+<div class="wrap end"><a href="index.html">← 返回主页</a><a href="feed.xml">RSS ↗</a><a href="index.html#contact">联系合作 ↗</a></div></body></html>
