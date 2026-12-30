@@ -1,5 +1,5 @@
 (()=>{
- const $=s=>document.querySelector(s), menu=$('.menu'), list=$('nav'), topbar=$('#nav'), light=$('dialog'), anchors=[...list.querySelectorAll('a[href^="#"]')]
+ const $=s=>document.querySelector(s), menu=$('.menu'), list=$('nav'), topbar=$('#nav'), light=$('#lightbox'), anchors=[...list.querySelectorAll('a[href^="#"]')]
  function openMenu(open){list.classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open))}
  menu.onclick=()=>openMenu(!list.classList.contains('open'))
  document.addEventListener('click',e=>{if(!e.target.closest('.menu'))openMenu(false)})
@@ -62,7 +62,7 @@
  button.addEventListener('click',async()=>{
   try{
    await navigator.clipboard.writeText(field.value)
-   message.textContent=en?'Brief copied. Fill in your own details before sharing.':'模板已复制，填好后再分享。'
+   message.textContent=en?'Copied. Paste into WeChat and fill in your details.':'已复制，粘贴到微信后补充你的需求。'
    fallback.hidden=true
   }catch{
    message.textContent=''
@@ -78,4 +78,45 @@
  }
  keepSection()
  window.addEventListener('hashchange',keepSection)
+})()
+;(()=>{
+ const card=document.getElementById('wechat')
+ if(!card)return
+ const en=document.documentElement.lang==='en'
+ const codes=document.querySelectorAll('.wx-code')
+ function unavailable(img){
+  const container=img.closest('figure')
+  if(!container || container.classList.contains('unavailable'))return
+  container.classList.add('unavailable')
+  const p=document.createElement('p')
+  p.textContent=en?'QR code unavailable. Please use the GitHub link.':'二维码暂时无法加载，请用 GitHub 联系我。'
+  container.replaceChildren(p)
+  if(card.contains(container)){
+   card.querySelector('.wx-save').hidden=true
+   card.querySelector('#wx-instructions').hidden=true
+  }
+ }
+ codes.forEach(img=>{
+  img.addEventListener('error',()=>unavailable(img))
+  if(img.complete&&!img.naturalWidth)unavailable(img)
+ })
+ if(!card.showModal)return
+ const dismiss=card.querySelector('.wx-dismiss')
+ document.querySelectorAll('.wx-open').forEach(el=>{
+  el.setAttribute('aria-haspopup','dialog')
+  el.setAttribute('aria-controls','wechat')
+  el.addEventListener('click',event=>{
+   if(event.shiftKey||event.metaKey||event.ctrlKey||event.altKey)return
+   event.preventDefault()
+   if(!card.open)card.showModal()
+   card.scrollTop=0
+   dismiss.focus({preventScroll:true})
+  })
+ })
+ dismiss.addEventListener('click',()=>card.close())
+ card.addEventListener('click',e=>{
+  if(e.target!==card)return
+  const box=card.getBoundingClientRect()
+  if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)card.close()
+ })
 })()
