@@ -1,6 +1,6 @@
 # 郑丁铭 · Blake Zheng
 
-[个人网站](https://a279679426.github.io/) · [English](https://a279679426.github.io/en/) · [49 个项目](https://a279679426.github.io/projects.html) · [实测教程](https://a279679426.github.io/guides.html)
+[个人网站](https://a279679426.github.io/) · [English](https://a279679426.github.io/en/) · [51 个项目](https://a279679426.github.io/projects.html) · [实测教程](https://a279679426.github.io/guides.html)
 
 上海的 AI 工程师与自由健身教练。这里收录我的项目、研究、训练和创作者实践。
 
@@ -15,3 +15,8 @@ The WebGL scene is an original Three.js model of Blake’s workspace. Visual ins
 ## Scene source
 
 The editable studio is in `source/room.js`. To rebuild the browser bundle, run `npm install` and `npm run build` inside `source/`. The published pages work without installing Node.
+
+## Web3 黑客松合作 / Web3 hackathon collaborations
+
+- [追光者 · Oracle Capital](https://a279679426.github.io/oracle-capital.html) · [Team repository](https://github.com/zhangbobo123/oracle-capital)
+- [BountyLand](https://a279679426.github.io/bountyland.html) · Agentic Bounty Hunter · [Team repository](https://github.com/ixxxMrAnderson/bountyland)

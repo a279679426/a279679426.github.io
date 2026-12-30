@@ -14,7 +14,7 @@ if(get('q')){
   get('count').textContent=seen
   get('empty').hidden=seen>0
   get('features').hidden=!!(terms.length||group.value||check.checked)
-  document.querySelector('.bar h2').firstChild.textContent=seen===49?(en?'Browse projects ':'全部项目 '):(en?'Results ':'筛选结果 ')
+  document.querySelector('.bar h2').firstChild.textContent=seen===rows.length?(en?'Browse projects ':'全部项目 '):(en?'Results ':'筛选结果 ')
  }
  for(const elem of [q,group,check])elem.addEventListener('input',filter)
  addEventListener('pageshow',filter)
