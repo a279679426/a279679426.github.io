@@ -1,5 +1,5 @@
 (()=>{
- const $=s=>document.querySelector(s), menu=$('.menu'), list=$('nav'), topbar=$('#nav'), light=$('dialog'), anchors=[...list.querySelectorAll('a')]
+ const $=s=>document.querySelector(s), menu=$('.menu'), list=$('nav'), topbar=$('#nav'), light=$('dialog'), anchors=[...list.querySelectorAll('a[href^="#"]')]
  function openMenu(open){list.classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open))}
  menu.onclick=()=>openMenu(!list.classList.contains('open'))
  document.addEventListener('click',e=>{if(!e.target.closest('.menu'))openMenu(false)})

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 338" fill="none" stroke="#302a25" stroke-linejoin="round" stroke-linecap="round" stroke-width="4">
+<g transform="rotate(-7 200 175)">
+<path d="M51 92q0-14 14-14h78l21 20h166q13 0 13 14v178q0 14-14 14H65q-14 0-14-14z" fill="#302a25"/>
+<path d="M48 83q0-14 14-14h78l21 20h166q13 0 13 14v178q0 14-14 14H62q-14 0-14-14z" fill="#ea6714"/>
+<g transform="rotate(12 220 150)">
+<rect x="119" y="34" width="207" height="226" rx="8" fill="#a7d9ca"/>
+<path d="M287 60h53v29h-53" fill="#a7d9ca"/>
+</g>
+<path d="M88 33h184l29 29v205H88z" fill="#fffdf6"/>
+<path d="M272 33v29h29" fill="#e9dfd1"/>
+<g fill="#233c76" stroke="none"><rect x="110" y="57" width="83" height="8" rx="2"/><rect x="110" y="73" width="52" height="5" rx="2"/></g>
+<path d="M110 96h160" stroke-width="2"/>
+<g id="item"><rect x="111" y="111" width="17" height="17" rx="2" stroke-width="2"/><path d="m115 117 7 7 12-18" stroke="#237a64"/><path d="M145 116h100m-100 9h70" stroke-width="3"/></g>
+<use href="#item" y="33"/><use href="#item" y="66"/>
+<path d="M48 161q0-10 10-10h99l20 20h173q13 0 11 14l-19 101q-2 12-14 12H60q-13 0-13-12z" fill="#ff8b16"/>
+<path d="M59 167h89m36 17h155" stroke="#ffd092" stroke-width="3"/>
+<rect x="78" y="199" width="125" height="65" rx="3" fill="#fff9ed" stroke-width="3"/>
+<path d="M96 248v-34h22m-22 16h16m17-16v34h7q17 0 17-17t-17-17zm54 0h-19v34h19m-19-18h15" stroke="#233c76" stroke-width="7"/>
+<g transform="rotate(16 297 226)">
+<circle cx="289" cy="222" r="48" fill="#233c76"/><circle cx="289" cy="222" r="39" stroke="#fffdf6" stroke-width="2" stroke-dasharray="2 6"/>
+<path d="m269 221 14 14 26-29" stroke="#fffdf6" stroke-width="10"/></g>
+</g>
+<path d="m33 74-13-9m22-5-5-17m298 48 20-17m-4 34 21-3"/>
+</svg>

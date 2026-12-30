@@ -58,3 +58,5 @@
  #faq{padding:48px 0 70px}.types button{font-size:14px;padding:12px 8px}
 }
 @media(max-width:390px){.reading .wrap{width:90%}.types button{font-size:13px;padding:12px 6px}.mast div{gap:11px}.mast{font-size:13px}}
+
+.jump{flex-wrap:wrap;row-gap:10px}

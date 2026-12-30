@@ -274,3 +274,7 @@ dialog .zoom{width:auto;color:var(--navy);font-size:15px;font-weight:700}
 .readout.what{text-align:center;text-wrap:balance}.readout.what span{white-space:nowrap}
 @media(min-width:761px) and (max-width:1000px){.readout.what{font-size:13px;padding-inline:10px}}
 @media(max-width:400px){:lang(en) .who div{display:block}}
+
+@media(min-width:761px) and (max-width:920px){#links{left:36%;font-size:12px}#links a{padding-inline:6px}}
+@media(min-width:921px) and (max-width:1240px){#links{left:39%}#links a{padding-inline:10px}}
+@media(min-width:1241px){#links a{padding-inline:16px}}
