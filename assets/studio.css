@@ -250,3 +250,24 @@
  .hero .treasure{bottom:11px}
  .hero .scroll{display:none}
 }
+
+.scan-deck .portrait-view{
+ flex:none;padding:0 13px;min-height:40px;border-radius:24px;
+ color:#052762;background:#98f6ff;font-weight:800;letter-spacing:.02em
+}
+.scan-deck .portrait-view:hover,.scan-deck .portrait-view[aria-pressed=true]{background:#ffbf59}
+@media(max-width:480px){
+ .scan-deck{gap:6px;max-width:calc(100vw - 14px)}
+ .scan-deck .portrait-view{padding:0 11px}
+ .scan-deck #slice{width:clamp(60px,24vw,105px);min-width:45px}
+ .scan-deck .turntable{flex-shrink:0}
+}
+@media(max-width:359px){
+ .scan-deck label{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+}
+
+.scan .person.close-up{
+ -webkit-mask-image:linear-gradient(#000 72%,transparent);
+ mask-image:linear-gradient(#000 72%,transparent)
+}
+.scan:has(.person.close-up) .readout:before,.scan:has(.person.close-up) .readout:after{display:none}

@@ -20,6 +20,16 @@ Pause motion in the top bar. Browsers without WebGL 2 show a still render of the
 
 Try the guitar, video camera, skyline and plant, then look at the robot. The window has a different surprise at night.
 
+## 迷你丁丁 / Mini Blake
+
+拖着右下角的小手办在页面上移动。点一下，让他挥手、转圈或跳起来。首页还能把他拖到吉他、相机、机器人、盆栽或窗前。点减号收起，点侧边的眼镜唤回他。键盘用户可以用方向键移动、Home 复位、Esc 收起。
+
+Drag the figurine around the page. Tap to wave, spin or jump. In the studio, drop him on the guitar, camera, robot, plant or window. The minus button tucks him away and the glasses bring him back. Use arrow keys to move, Home to reset and Escape to tuck him away.
+
+在「关于我」点「特写」，左右拖动查看发束、五官和眼镜，再点「全身」回到扫描台。个人介绍的插画单独保留。
+
+Choose **Face** in **About**, drag to inspect the hair, face and glasses, and use **Full** to return to the full figure.
+
 ## 动手试一试 / Try it yourself
 
 - [今天你当导演](https://a279679426.github.io/#workbench) 用开会和拼单两个模拟场景，练习从评论中找具体问题、设计开头和核对 AI 的结果。练习在本地运行，没有接入在线模型。
@@ -47,7 +57,7 @@ The WebGL scene is an original Three.js model of Blake’s workspace. Three.js, 
 
 ## Scene source
 
-The editable studio is in `source/room.js`. To rebuild the browser bundle, run `npm install` and `npm run build` inside `source/`. The published pages work without installing Node.
+The editable studio is in `source/room.js`. Both figures use the mesh generator in `source/sculpt.js`. The small figure and its interactions are in `source/figurine.js` and `source/buddy-ui.js`. To rebuild the browser bundle, run `npm install` and `npm run build` inside `source/`. The published pages work without installing Node.
 
 ## Web3 黑客松合作 / Web3 hackathon collaborations
 

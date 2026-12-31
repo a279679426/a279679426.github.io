@@ -1,8 +1,13 @@
-import portraitURL from './blake-b.webp'
+import {makeHead} from './sculpt.js'
+import {createView} from './figurine.js'
+import {mountBuddy} from './buddy-ui.js'
 // Blake's Shanghai studio. Original scene, inspired by David Heckhoff's portfolio https://david-hckh.com/
 import * as T from 'three'
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
+const figureURL=new URL('mini-blake.webp?v=clay12',document.currentScript.src).href
+document.addEventListener('DOMContentLoaded',()=>mountBuddy(createView,figureURL),{once:true})
+if(document.querySelector('.hero .stage'))initStudio()
+function initStudio(){
 const el=s=>document.querySelector(s),hero=el('.stage'),scanner=el('.person'),motion=matchMedia('(prefers-reduced-motion: reduce)')
 let playing=!motion.matches, pause=el('#pause'),isEn=document.documentElement.lang==='en',running=false,t=0,last=0,before=0,px=0,py=0,mx=0,my=0,sc=0,frame
 const white=0xfff9ef,wood=0xcb9360,black=0x1d2336,blue=0x243965,orange=0xff812d,skin=0xe7a180
@@ -52,166 +57,11 @@ function patch(nx,ny,point){
  geom.setIndex(indices);geom.computeVertexNormals()
  return geom
 }
-// Studio portrait B. Profile stations in pixels: elevation, left/right outline,
-// base depth at the temple, facial plane, occiput, UV axis.
-// All surfaces use local head coordinates; the orthographic cameras move independently.
-const stations=[
- [56,392,396,1,5,-1,394],[68,332,491,0,72,-76,401],
- [92,262,531,0,142,-132,403],[123,202,578,0,199,-184,405],
- [171,168,614,2,236,-238,402],[223,143,638,5,260,-262,403],
- [284,142,650,6,260,-279,404],[332,153,642,6,242,-274,407],
- [394,178,623,7,222,-270,409],[437,193,608,13,220,-258,412],
- [458,203,605,23,217,-250,413],[491,217,596,20,225,-231,414],
- [532,227,585,21,227,-206,416],[587,240,576,30,214,-175,417],
- [630,254,565,32,222,-119,417],[655,267,554,36,218,-82,417],
- [675,284,538,49,205,-46,418],[703,317,508,83,209,12,418],
- [730,355,476,116,208,64,418],[746,382,451,150,196,109,418],
- [753,405,431,167,179,148,418],[754,417,419,170,171,168,418]
-]
 const smooth=T.MathUtils.smoothstep
-function station(v,table=stations){
- let i=0
- while(i<table.length-2&&v>table[i+1][0])i++
- const a=table[i],b=table[i+1],prev=table[Math.max(i-1,0)],next=table[Math.min(i+2,table.length-1)]
- const d=b[0]-a[0],f=T.MathUtils.clamp((v-a[0])/d,0,1)
- return a.slice(1).map((k,j)=>{
-  j++
-  const da=(b[j]-prev[j])/(b[0]-prev[0]),db=(next[j]-a[j])/(next[0]-a[0])
-  return k+(b[j]-k)*f*f*(3-2*f)+d*f*(1-f)*((1-f)*da-f*db)
- })
-}
-const bump=(u,v)=>Math.exp(-u*u-v*v)
-function relief(x,v){
- const a=Math.abs(x),h=v-455
- const orbit=-18*bump((a-93)/58,h/31)+9*bump((a-94)/70,(h+44)/21)
- const bridge=39*bump(x/29,(h-62)/69)+11*bump(x/46,(h+3)/58)
- const nose=53*bump(x/32,(h-103)/22)+29*bump((a-31)/16,(h-109)/18)-6*bump(x/36,(h-135)/11)
- const cheek=12*bump((a-106)/72,(h-55)/50)
- const lips=10*bump(x/52,(h-169)/14)+13*bump(x/54,(h-190)/14)-5*bump(x/49,(h-215)/19)
- return orbit+bridge+nose+cheek+lips
-}
-const frontal=patch(140,122,(u,v)=>{
- const angle=(u-.5)*Math.PI,y=754-v*698
- const [left,right,edge,front,,center]=station(y)
- const s=Math.sin(angle),c=Math.cos(angle)
- const x=Math.abs(s)*((s<0?left:right)-center)
- const width=(right-left)*.5
- const round=.32+.31*smooth(y,258,371)
- const depth=edge+(front-edge)*(c+round*c*(1-c))+relief(x,y)*c
- const hair=(1-smooth(y,214,345))+.6*smooth(Math.abs(s),.82,1)*(1-smooth(y,339,409))
- const flow=angle*18+.019*y+Math.sin(angle*6+y*.016)
- const fuzz=hair*(3.2*Math.sin(flow)+2.3*Math.sin(2.4*flow)+1.6*Math.sin(3.1*flow))
- const taper=smooth(Math.abs(s),.66,1)*(1-smooth(y,324,400))
- const uvX=center+x*(1-.163*taper)
- const uvY=y+(1-smooth(y,60,177))*(31+14*Math.abs(s))
- return [s*(width+fuzz),455-y+(1-smooth(y,60,120))*(6*Math.sin(x*.061)+3*Math.cos(x*.112)+3),depth+c*fuzz,uvX/1536,1-uvY/1024]
-})
-const occiput=patch(70,70,(u,v)=>{
- const t=(u-.5)*Math.PI,y=754-v*698
- const [l,r,z,,back]=station(y),c=Math.cos(t)
- const x=-Math.sin(t)*(r-l)*.5
- const hairline=431+148*c
- const scalp=y<hairline
- const tx=scalp?1316-39*c:496-40*c
- const ty=scalp?192+167*y/hairline:570+60*c
- return [x,455-y+(1-smooth(y,60,120))*(6*Math.sin(x*.061)+3*Math.cos(x*.112)+3),z+(back-z)*c,tx/1536,1-ty/1024]
-})
-// Only upload the approved texture after the embedded WebP is decoded.
-// Both views share geometry, a single map, and a common blink clock.
-let hasMap=false
-const atlas=new T.TextureLoader().load(portraitURL,()=>{hasMap=true;start()},undefined,()=>{dial.hidden=false})
-atlas.colorSpace=T.SRGBColorSpace
-atlas.anisotropy=4
-function pigmentMap(amount){
- return new T.MeshStandardMaterial({map:atlas,emissiveMap:atlas,emissive:0xffffff,emissiveIntensity:amount,color:0xbfbfbf,roughness:.94})
-}
-const featureMat=pigmentMap(.53),sideMat=pigmentMap(.27)
-const earRings=[
- [441,176,189,615,622],[454,169,198,607,635],
- [483,175,215,593,629],[513,181,223,586,624],
- [548,196,232,580,609],[584,218,241,574,593],[588,226,238,578,585]
-]
-function auricle(sign){
- return patch(20,32,(u,v)=>{
-  const y=588-v*147,rows=station(y,earRings)
-  const [l,r]=sign<0?rows:rows.slice(2)
-  const a=sign===1?u:1-u
-  const uv=l+u*(r-l)
-  const z=18+18*Math.sin(a*2.9)-12*bump((a-.65)/.26,(v-.67)/.25)
-  return [sign*(Math.abs(uv-406)-12*(1-a)-6*Math.pow(2*v-1,8)),455-y-(1-a)*Math.pow(2*v-1,5)*8,z,(uv+(.5-u)*2)/1536,1-(y+4*v)/1024]
- })
-}
-const ears=[auricle(-1),auricle(1)]
-const gold=new T.MeshStandardMaterial({color:0xd7a253,metalness:.34,roughness:.36})
-const glint=new T.MeshBasicMaterial({color:0xffefd1,transparent:true,opacity:.6,depthWrite:false})
-function wire(g,m,points,r){
- const path=new T.CatmullRomCurve3(points.map(v=>new T.Vector3(...v)))
- const mesh=shape(g,new T.TubeGeometry(path,points.length*4,r,6),m)
- mesh.castShadow=false;return mesh
-}
-// Fine contour filaments, rooted on the curved surface and swept towards the crown.
-const tufts=[]
-function strand(x,y,z,dx,dy,dz,r){
- const vec=new T.Vector3(x,455-y,z)
- const path=new T.QuadraticBezierCurve3(vec,vec.clone().add(new T.Vector3(dx*.45,dy*.84,dz*.72)),vec.clone().add(new T.Vector3(dx,dy,dz)))
- const geo=new T.TubeGeometry(path,6,r,4)
- const pos=geo.getAttribute('position')
- for(let j=0;j<=6;j++){
-  const p=path.getPointAt(j/6)
-  for(let i=0;i<5;i++){
-   const k=j*5+i,v=new T.Vector3().fromBufferAttribute(pos,k).lerp(p,(j/6)**1.7*.97)
-   pos.setXYZ(k,v.x,v.y,v.z)
-  }
- }
- tufts.push(geo)
-}
-for(let s of [-1,1]){
- for(let i=0;i<63;i++){
-  const y=118+i*3.5,z=-4+38*Math.sin(33*i+s)
-  const [l,r]=station(y),w=(r-l)/2
-  const scatter=Math.sin(i*178.3+s)
-  const lift=1-smooth(y,230,334)
-  strand((w-36)*s,y,z,(33+10*scatter+6*lift)*s,(-18+26*Math.cos(i*3.1))*lift-15,11+4*scatter,2.6+i%5*.51)
- }
-}
-for(let i=0;i<86;i++){
- const x=i*3.6-146+3*Math.cos(i*8),y=89+x*x*.00156
- const lift=.5+.5*Math.sin(x*.057+Math.cos(i*17)*.34)
- strand(x,y,-13+57*Math.sin(i*.511),-37+28*Math.sin(x*.025)+12*Math.sin(i*1.87),27+16*lift+7*Math.cos(i*3.05),4,2.1+i%5*.4)
-}
-const strands=mergeGeometries(tufts)
-tufts.forEach(g=>g.dispose())
-const ink=new T.MeshStandardMaterial({color:0x36272a,roughness:.79})
 function portrait(head){
- const skull=group(head)
- skull.scale.setScalar(1/507)
- for(const [geo,mat] of [[frontal,featureMat],[occiput,sideMat],[strands,ink]]){
-  const obj=shape(skull,geo,mat)
-  obj.receiveShadow=false
- }
- for(const s of [-1,1]){
-  const ear=shape(skull,ears[s<0?0:1],featureMat)
-  ear.receiveShadow=false;ear.material.side=T.DoubleSide
-  wire(skull,gold,[[s*174,-4,161],[s*198,-1,138],[s*209,5,58],[s*209,6,-11],[s*200,-24,-24]],3.5)
-  wire(skull,glint,[[s*183,-2,153],[s*199,1,129],[s*211,7,62]],1.4)
-  const lid=group(skull,0,0,0)
-  lid.name='eyelid'
-  const ox=s*91
-  const panel=patch(24,8,(u,v)=>{
-   const x=ox+(u-.5)*100,y=454+(v-.5)*39*Math.sin(u*Math.PI)**.76
-   const [l,r,edge,front]=station(y),c=Math.sqrt(1-(2*x/(r-l))**2)
-   const z=edge+(front-edge)*(c+.63*c*(1-c))+relief(x,y)*c
-   return [x,455-y,z+3,(s<0?315:522)/1536,1-(v>.5?484:427)/1024]
-  })
-  const cap=shape(lid,panel,featureMat);cap.castShadow=false
-  const lashes=[]
-  for(let i=0;i<=10;i++){
-   const u=i/10,x=ox+(u-.5)*94,y=453+6*Math.sin(u*Math.PI)
-   const [l,r,edge,front]=station(y),c=Math.sqrt(1-(2*x/(r-l))**2)
-   lashes.push([x,455-y,edge+(front-edge)*(c+.63*c*(1-c))+relief(x,y)*c+5])
-  }
-  wire(lid,ink,lashes,2);lid.visible=false;eyes.push(lid)
- }
+ const model=makeHead()
+ head.add(model)
+ eyes.push(model)
 }
 
 // Fingers articulate around the palm, in local wrist space.
@@ -249,15 +99,15 @@ const chestMesh=patch(60,30,(u,v)=>{
 })
 const neckTone=new T.MeshStandardMaterial({map:texture(128,128,c=>{
  const shade=c.createLinearGradient(0,0,0,128)
- shade.addColorStop(0,'#b7755c');shade.addColorStop(.41,'#efa889');shade.addColorStop(1,'#bc7260')
+ shade.addColorStop(0,'#b7755c');shade.addColorStop(.25,'#efa889');shade.addColorStop(1,'#bc7260')
  c.fillStyle=shade;c.fillRect(0,0,128,128)
 }),roughness:.9})
 function sweater(torso){
  shape(torso,chestMesh,cloth)
  ball(torso,cloth,0,.1,0,.538,.111,.372)
  const neck=patch(48,12,(u,v)=>{
-  const a=u*tau,r=.205+.033*(1-v)**2+.004*v
-  return [r*Math.sin(a),1.079+v*.26,.87*r*Math.cos(a),(.5+Math.sin(a)*.25),v]
+  const a=u*tau,r=.201+.037*(1-v)**3+.026*v*v
+  return [r*Math.sin(a),1.079+v*.565,.966*r*Math.cos(a)-.031*v,(.5+Math.sin(a)*.25),v]
  })
  shape(torso,neck,neckTone)
  cyl(torso,cloth,0,1.063,0,.222,.144,.276).scale.z=.933
@@ -648,7 +498,7 @@ fragmentShader:`varying vec3 norm;varying vec3 view;varying float h;uniform floa
 void main(){if(h>scan)discard;float rim=pow(1.-abs(dot(normalize(norm),normalize(view))),2.2);float bands=.5+.5*sin(h*185.);gl_FragColor=vec4(mix(vec3(.025,.38,.76),vec3(.17,.99,1.),rim+.11*bands),.54+.44*rim+.07*bands);}`,transparent:true,depthWrite:false})
 const duplicate=stand.g.clone(true)
 const projectedHead=duplicate.getObjectByName('portrait')
-duplicate.traverse(o=>{if(o.isMesh){if(o.name==="eyelid"||o.name==="lens")o.visible=false;o.material=holo;o.castShadow=false;o.receiveShadow=false}})
+duplicate.traverse(o=>{if(o.isMesh){if(["closed","lens","lights"].includes(o.name))o.visible=false;o.material=holo;o.castShadow=false;o.receiveShadow=false}})
 lab.add(duplicate)
 const plane=new T.Plane(new T.Vector3(0,1,0),0)
 const clipped=new Map()
@@ -1023,6 +873,7 @@ el('.exit-model').onclick=()=>{draftingMode(false);modelButton.focus({preventScr
 document.addEventListener('keydown',e=>{if(drafting&&e.key==='Escape'&&!el('dialog[open]'))draftingMode(false)})
 extras.addEventListener('click',()=>{if(drafting)draftingMode(false)})
 const ratio=()=>Math.min(devicePixelRatio,innerWidth<=760?1.65:1.4,1900/hero.clientWidth)
+let portraitView=false,portraitDepth=0
 function setup(div,scene,labMode){
  const r=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:false})
  r.localClippingEnabled=labMode;r.shadowMap.enabled=!labMode;r.shadowMap.type=T.PCFSoftShadowMap
@@ -1032,14 +883,21 @@ function setup(div,scene,labMode){
  let w,h,height
  function resize(){w=div.clientWidth;h=div.clientHeight;let asp=w/h;if(!w||!h)return
  r.setPixelRatio(ratio());r.setSize(w,h,false)
- height=labMode?Math.max(5.04,3.4/asp):Math.max(innerWidth<=760?8.69:8.64,(innerWidth<=760?8.95:11.56)/asp)
+ height=labMode?(portraitView?Math.max(2.14,1.61/asp):Math.max(5.04,3.4/asp)):Math.max(innerWidth<=760?8.69:8.64,(innerWidth<=760?8.95:11.56)/asp)
  Object.assign(cam,{top:height/2,bottom:-height/2,right:height*asp/2,left:-height*asp/2});cam.updateProjectionMatrix()
- if(labMode){cam.position.set(.46,3.5,10);cam.lookAt(0,1.99,0)}
+ if(labMode){const focus=portraitView?3.065:1.99;cam.position.set(.46,focus+1.51,10);cam.lookAt(0,focus,0)}
  else{cam.position.set(4.72,7.36,12.65);cam.lookAt(innerWidth<=760?-.21:-.96,2.52,.38)}
  }
  resize()
+ // Mobile WebKit may report the unstyled canvas dimensions before first layout.
+ if(window.ResizeObserver){
+  const sizes=new ResizeObserver(()=>{
+   if(w!==div.clientWidth||h!==div.clientHeight){resize();start()}
+  })
+  sizes.observe(div)
+ }
  let state={draw(){
-  if(!hasMap||r.getContext().isContextLost())return
+  if(r.getContext().isContextLost())return
   r.render(scene,cam)
   if(!labMode){
    if(modelButton.hidden)modelButton.hidden=false
@@ -1124,7 +982,16 @@ function pose(){
 // Scrolling, scrubbing and dragging are independent of the ambient pose.
 const deck=el('.scan-deck'),scrub=el('#slice'),percent=el('#percent')
 let depth=null,spin=0,turnAt=-Infinity,drag=null
-scrub.addEventListener('input',()=>{depth=Number(scrub.value)/100;start()})
+const closeup=el('.portrait-view')
+closeup.addEventListener('click',()=>{
+ portraitView=!portraitView
+ scanner.classList.toggle('close-up',portraitView)
+ closeup.setAttribute('aria-pressed',String(portraitView))
+ closeup.textContent=portraitView?(isEn?'Full':'全身'):(isEn?'Face':'特写')
+ b?.resize()
+ start()
+})
+scrub.addEventListener('input',()=>{if(portraitView)portraitDepth=Number(scrub.value)/100;else depth=Number(scrub.value)/100;start()})
 el('.turntable').addEventListener('click',()=>{
  if(motion.matches){spin+=Math.PI/2;turnAt=-Infinity}
  else turnAt=performance.now()
@@ -1154,7 +1021,7 @@ function draw(now){
  if(top||next){
  if(playing){mx+=(px-mx)*.116;my+=(py-my)*.116;if(Math.abs(px-mx)<.003)mx=px;if(Math.abs(py-my)<.003)my=py}
  const blink=playing&&(t+.8)%4.36<.084
- eyes.forEach(e=>e.visible=blink)
+ eyes.forEach(e=>e.blink(blink))
  if(top&&a&&!roomLost){
  night=playing?night+(target-night)*(1-Math.exp(-dt*.008)):target
  if(Math.abs(night-target)<.004)night=target
@@ -1164,11 +1031,11 @@ function draw(now){
  try{
  if(!b)b=setup(scanner,lab,true)
  let step=Math.min(1,Math.max(0,(innerHeight*.04-bounds.top)/Math.max(1,bounds.height-innerHeight)))
- const s=depth??(playing&&bounds.height>innerHeight+2?.1+.79*step:.36)
+ const s=portraitView?portraitDepth:depth??(playing&&bounds.height>innerHeight+2?.1+.79*step:.36)
  const turn=Math.max(0,Math.min(1,(now-turnAt)/1370))
  if(turn<1)start()
  const rotation=spin+Math.PI*2*(turn*turn*(3-2*turn))
- scan.value=4.25*s;plane.constant=-scan.value;bar.position.y=scan.value;bar.visible=s>.01&&s<.99
+ scan.value=s===0?-.18:portraitView?2.12+1.97*s:4.25*s;plane.constant=-scan.value;bar.position.y=scan.value;bar.visible=s>.01&&s<.99
  stand.g.rotation.y=duplicate.rotation.y=rotation+.206*Math.sin(t*.77)+mx*.186;stand.head.rotation.x=projectedHead.rotation.x=-.12
  const value=String(Math.round(s*100))
  if(scrub.value!==value)scrub.value=value
@@ -1204,3 +1071,4 @@ try{
  document.addEventListener('close',start,true)
  theme();start()
 }catch(err){dial.hidden=false;theme();console.warn('Static studio preview enabled.')}
+}
