@@ -2,20 +2,20 @@
  const $=s=>document.querySelector(s), menu=$('.menu'), list=$('nav'), topbar=$('#nav'), light=$('#lightbox'), anchors=[...list.querySelectorAll('a[href^="#"]')]
  function openMenu(open){list.classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open))}
  menu.onclick=()=>openMenu(!list.classList.contains('open'))
- document.addEventListener('click',e=>{if(!e.target.closest('.menu'))openMenu(false)})
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&list.classList.contains('open')){openMenu(false);menu.focus()}})
+ document.addEventListener('click',e=>{if(!e.target.closest('.menu'))openMenu(false)})
  const sections=anchors.map(a=>$(a.hash))
  function refresh(){
-  const box=sections[0].getBoundingClientRect()
+  const box=$('#about').getBoundingClientRect()
   topbar.classList.toggle('dark',box.top<=38&&box.bottom>38)
   const sheet=$('.sheet').getBoundingClientRect()
-  topbar.classList.toggle('over-paper',sheet.top<=38&&sheet.bottom>38)
+  topbar.classList.toggle('over-paper',sheet.top<=topbar.offsetHeight+24&&sheet.bottom>38)
   const honors=$('#honors').getBoundingClientRect()
   topbar.classList.toggle('over-honors',honors.top<=90&&honors.bottom>=0)
   const coaching=$('#coaching')?.getBoundingClientRect()
   topbar.classList.toggle('over-coaching',!!coaching && coaching.top<=90 && coaching.bottom>0)
   const line=innerHeight*.29
-  anchors.forEach((a,i)=>{let r=sections[i].getBoundingClientRect();a.classList.toggle('on',r.top<=line&&r.bottom>line||i===0&&$('#bio').getBoundingClientRect().top<=line&&$('#bio').getBoundingClientRect().bottom>line)})
+  anchors.forEach((a,i)=>{let r=sections[i].getBoundingClientRect();a.classList.toggle('on',r.top<=line&&r.bottom>line||a.hash==='#about'&&$('#bio').getBoundingClientRect().top<=line&&$('#bio').getBoundingClientRect().bottom>line)})
  }
  addEventListener('scroll',refresh,{passive:true});addEventListener('resize',refresh);refresh()
  const viewer=$('.viewer'), target=$('.viewer img'), zoom=$('.zoom'), en=document.documentElement.lang==='en'
@@ -86,7 +86,7 @@
  const lang=document.querySelector('.lang')
  const base=lang.getAttribute('href')
  function keepSection(){
-  lang.setAttribute('href',base+(['#case-team','#case-creator','#case-office','#case-build','#bio','#team-projects','#coaching','#start-coaching','#training','#contact','#about','#projects','#library','#honors'].includes(location.hash)?location.hash:''))
+  lang.setAttribute('href',base+(['#case-team','#case-creator','#case-office','#case-build','#bio','#team-projects','#coaching','#start-coaching','#training','#contact','#about','#projects','#library','#honors','#workbench'].includes(location.hash)?location.hash:''))
  }
  keepSection()
  window.addEventListener('hashchange',keepSection)
@@ -139,7 +139,7 @@ const format=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',ho
 function tick(){clock.textContent=clock.dateTime=format.format(Date.now());setTimeout(tick,60020-Date.now()%60000)}
 tick()
 const hero=document.querySelector('.hero')
-function inRoom(){document.body.classList.toggle('studio-nav',hero.getBoundingClientRect().bottom>38)}
+function inRoom(){document.body.classList.toggle('studio-nav',hero.getBoundingClientRect().bottom>106)}
 inRoom();addEventListener('scroll',inRoom,{passive:true});addEventListener('resize',inRoom)
 })()
 

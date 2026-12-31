@@ -1,0 +1,89 @@
+#blake-postcard{
+ --pc-blue:#193a72;
+ margin:auto;
+ box-sizing:border-box;
+ width:min(720px,calc(100vw - 24px),max(450px,124svh - 270px));
+ max-width:calc(100vw - 24px);
+ max-height:94svh;
+ background:#fff8eb;
+ color:var(--pc-blue);
+ padding:0 clamp(12px,3vw,28px) clamp(14px,2.5vw,24px);
+ overflow:auto;
+ border:none;
+ border-radius:24px;
+ box-shadow:0 20px 80px #13172c80;
+ overscroll-behavior:contain;
+}
+#blake-postcard::backdrop{background:#0d193ab5;backdrop-filter:blur(9px)}
+#blake-postcard header,#blake-postcard section{
+ display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+#blake-postcard header{padding:16px 0}
+#blake-postcard h2{font:800 clamp(18px,4vw,26px)/1.2 var(--type);letter-spacing:-.02em}
+#blake-postcard button,#blake-postcard a{
+ appearance:none;position:relative;color:inherit;border-radius:24px;
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ font:700 16px/1.1 var(--type);
+ width:auto;height:auto;min-height:44px;padding:10px 14px;
+ transition:background .17s,transform .17s;
+}
+#blake-postcard svg{width:1.25em;height:1.25em;flex:none}
+#blake-postcard .pc-x{width:44px;height:44px;padding:0;background:#f1e6d4}
+#blake-postcard .pc-art{width:100%;aspect-ratio:3/2;display:block;padding:0;perspective:1400px;border-radius:0;isolation:isolate}
+#blake-postcard .pc-art span{
+ display:block;position:absolute;inset:0;
+ transform-style:preserve-3d;
+ transition:transform .65s cubic-bezier(.26,.72,.27,1.02);
+ box-shadow:0 3px 1px #d9b887,0 12px 25px #53301927;
+}
+#blake-postcard .pc-art[aria-pressed=true] span{transform:rotateY(180deg)}
+#blake-postcard .pc-art img{
+ position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;border-radius:0;
+ display:block;backface-visibility:hidden;-webkit-backface-visibility:hidden;user-select:none
+}
+#blake-postcard .pc-back{transform:rotateY(180deg)}
+#blake-postcard .pc-save{background:var(--pc-blue);color:white;padding-inline:21px}
+#blake-postcard .pc-save:active{transform:scale(.97)}
+#blake-postcard section{justify-content:flex-start}
+#blake-postcard section a{margin-left:auto}
+#blake-postcard .pc-say{font:600 clamp(14px,2.4vw,17px)/1.6 var(--type);text-align:center;margin:22px 0 16px;text-wrap:pretty}
+#blake-postcard #pc-description{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#blake-postcard .pc-error{padding:20px 0;text-align:center}
+@media(hover:hover){
+ #blake-postcard section button:hover,#blake-postcard .pc-x:hover{background:#eadcc7}
+ #blake-postcard .pc-save:hover{background:#2f58a3}
+}
+@media(max-width:530px){
+ #blake-postcard section{gap:2px}
+ #blake-postcard header{padding:8px 0}
+ #blake-postcard section button,#blake-postcard .pc-save{padding:9px;gap:5px;font-size:14px}
+ #blake-postcard .pc-save{padding-inline:12px}
+}
+@media(max-width:360px){
+ #blake-postcard section button{padding-inline:7px}
+ #blake-postcard .pc-save{padding-inline:9px}
+ #blake-postcard .pc-turn svg{display:none}
+}
+@media(prefers-reduced-motion:reduce){#blake-postcard *{transition:none!important}}
+#blake-postcard :focus-visible{outline-offset:2px}
+#blake-postcard #pc-title:focus{outline:none}
+#blake-postcard .pc-say{min-height:3.2em;display:grid;align-items:center}
+#blake-postcard:lang(en) .pc-say{min-height:4.8em}
+@media(min-width:531px){
+ #blake-postcard .pc-art:not([hidden])~.pc-say{position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;min-height:0;margin:0}
+ #blake-postcard section{margin-top:26px}
+}
+@media(min-width:531px) and (max-height:550px){
+ #blake-postcard[open]:has(.pc-art:not([hidden])){
+  display:grid;grid-template-columns:minmax(0,1fr) 135px;column-gap:10px;
+  width:min(calc(100vw - 24px),calc(136svh + 54px));padding:0 16px 16px;
+ }
+ #blake-postcard header{grid-column:1/-1;padding:8px 0}
+ #blake-postcard header h2{font-size:20px}
+ #blake-postcard section{flex-direction:column;justify-content:center;margin:0}
+ #blake-postcard section a{margin:0;padding-inline:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.paused) #blake-postcard[open]{animation:pc-arrive .33s cubic-bezier(.34,.89,.4,1.08)}
+ @keyframes pc-arrive{from{opacity:0;transform:translateY(20px) rotate(-2deg) scale(.96)}to{opacity:1;transform:none}}
+}

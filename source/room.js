@@ -463,8 +463,10 @@ function cactus(g,x,y,z){cyl(g,white,x,y+.159,z,.21,.316,.143);line(g,0x62b96d,[
 box(study,0xe2b377,-2.83,4.04,-.73,1.41,.126,.573)
 for(let i=0;i<4;i++)box(study,[blue,0x87badf,orange,0xf4ce57][i],-3.241+i*.154,4.446,-.71,.139,.66+.081*Math.sin(i*4),.362,.026)
 cactus(study,-2.398,4.09,-.69)
-cyl(study,orange,-2.219,2.02,.123,.167,.36,.161);cyl(study,0x5d3627,-2.219,2.201,.123,.144,.012)
-shape(study,new T.TorusGeometry(.095,.031,9,30),orange,-2.397,2.013,.13)
+const mug=group(study,-2.219,2.02,.123)
+cyl(mug,orange,0,0,0,.167,.36,.161)
+cyl(mug,0x5d3627,0,.181,0,.144,.012)
+shape(mug,new T.TorusGeometry(.095,.031,9,30),orange,-.178,-.007,.007)
 const bell=group(study,2.071,1.83,.489);ball(bell,blue,0,.196,0,.236,.223,.221)
 shape(bell,new T.TorusGeometry(.142,.048,10,32),blue,0,.394,0)
 art(bell,.012,.201,.224,.245,.155,(c,w,h)=>{c.fillStyle='#fff';c.font='bold 334px monospace';c.fillText('16',80,303)})
@@ -805,7 +807,7 @@ batch(foliage)
 batch(guitar)
 batch(rig,[pan])
 batch(camBody,[zoomBarrel,viewfinder,recordLED])
-batch(office,[acoustic,rig,flight,foliage,garden,...clouds.map(([obj])=>obj),stars,lunar,sunOrb,bot,coder.g,chair,weight])
+batch(office,[mug,acoustic,rig,flight,foliage,garden,...clouds.map(([obj])=>obj),stars,lunar,sunOrb,bot,coder.g,chair,weight])
 batch(stars)
 // Graduated scanner dial in the same world space as the hologram.
 const dialBase=group(lab,0,-.069,0)
@@ -836,6 +838,7 @@ const deskPins=[['.book-pin',study,[-3.04,4.68,-.5]],['.bot-pin',study,[2.871,2.
 // Use real time for these one-shot reactions, independently of the ambient loop.
 // Find the four props in any order. A second round works without a page reload.
 const discoveries=new Set()
+document.addEventListener('blake-reset',()=>discoveries.clear())
 let surprise=-Infinity,tappedAt=-Infinity
 const botPin=el('.bot-pin')
 const robot={button:el('.bot-play'),obj:bot,v:new T.Vector3(0,.005,.06),width:1.08,height:1.4}
@@ -850,6 +853,21 @@ candy.bezierCurveTo(-.76,1.02,-.21,.93,0,.56)
 candy.bezierCurveTo(.21,.93,.76,1.02,.93,.55)
 candy.bezierCurveTo(1.15,-.12,.27,-.64,0,-.94)
 const candyMesh=new T.ExtrudeGeometry(candy,{depth:.19,bevelSize:.055,bevelThickness:.046,bevelSegments:2,curveSegments:9})
+// A small coffee break. Keep this separate from the four-stamp reward.
+const refill={button:el('.espresso'),obj:study,v:new T.Vector3(-2.24,2.05,.123),width:.65,height:.65,began:-Infinity}
+refill.button.addEventListener('click',()=>{refill.began=performance.now();start()})
+const steamHeart=shape(coffee,candyMesh,new T.MeshBasicMaterial({color:0xff6c46}),0,.49,.03)
+steamHeart.castShadow=steamHeart.receiveShadow=false
+function sip(u,reduced){
+ steamHeart.visible=u<1
+ const a=u<1&&!reduced?Math.sin(u*Math.PI):0
+ mug.position.y=2.02+.22*a
+ mug.rotation.z=a ? .27*a*Math.sin(u*9) : 0
+ if(!steamHeart.visible)return
+ steamHeart.scale.setScalar(reduced?.16:.22*a)
+ steamHeart.position.y=reduced?.5:.25+u*.86
+ steamHeart.rotation.y=.23
+}
 const delight=group(bot)
 const pixelHearts=leds.map(led=>{
  const o=shape(delight,candyMesh,new T.MeshBasicMaterial({color:0xff6581}),led.position.x,.06,.351)
@@ -908,9 +926,11 @@ function playProps(now){
  const skyAge=age(toys[2],2240),bloomAge=age(toys[3],2490)
  const reward=(now-surprise)/(small?1750:2350)
  const greeting=Math.max(0,(now-tappedAt)/1850)
- const done=Math.min(u,v,skyAge,bloomAge,reward,greeting)>=1
+ const mugAge=age(refill,1710)
+ const done=Math.min(u,v,skyAge,bloomAge,reward,greeting,mugAge)>=1
  if(propsResting&&done)return false
  propsResting=done
+ sip(mugAge,small)
  fly(skyAge,small)
  flower(bloomAge,small)
  const shower=reward>=0&&reward<1
@@ -942,7 +962,7 @@ function playProps(now){
  cyan.color.set(v<.41?0x258def:0x00efa8)
  return !done
 }
-const sizedTargets=[...toys,robot]
+const sizedTargets=[...toys,refill,robot]
 const hitTargets=[...deskPins,...sizedTargets]
 const projected=new T.Vector3(),windowEdge=new T.Vector3()
 for (const [i,{button}] of deskPins.entries()){
@@ -951,6 +971,58 @@ for (const [i,{button}] of deskPins.entries()){
  button.addEventListener('pointerenter',point);button.addEventListener('focus',point)
  button.addEventListener('pointerleave',away);button.addEventListener('blur',away)
 }
+// Compare two material passes of the same geometry. Only draw the second
+// pass when requested, and scissor it to the visible portion of the stage.
+const modelButton=el('.xray'),cut=el('#cut'),meter=el('#model-view'),openModel=el('.open-model')
+let drafting=false
+const blueprint=new T.ShaderMaterial({
+ vertexShader:`
+ varying vec3 wp;
+ varying vec3 n;
+ varying vec3 v;
+ void main(){
+  vec4 p=vec4(position,1.);
+  vec3 normalLocal=normal;
+  #ifdef USE_INSTANCING
+   p=instanceMatrix*p;
+   normalLocal=mat3(instanceMatrix)*normalLocal;
+  #endif
+  wp=(modelMatrix*p).xyz;
+  n=normalize(normalMatrix*normalLocal);
+  v=normalize(mat3(modelMatrix)*normalLocal);
+  gl_Position=projectionMatrix*modelViewMatrix*p;
+ }`,
+ fragmentShader:`
+ varying vec3 wp;
+ varying vec3 n;
+ varying vec3 v;
+ void main(){
+  vec3 a=wp*3.5;
+  vec3 delta=max(fwidth(a),vec3(.0004));
+  vec3 grid=(1.-smoothstep(vec3(0.),delta*1.1,abs(fract(a+.5)-.5)))*(1.-pow(abs(v),vec3(8.)));
+  float edge=pow(1.-abs(normalize(n).z),2.15);
+  float key=max(0.,dot(normalize(n),normalize(vec3(-.43,.85,.4))));
+  float lines=max(grid.x,max(grid.y,grid.z));
+  vec3 ink=mix(vec3(.034,.11,.32),vec3(.035,.41,.71),key);
+  ink+=vec3(.14,.52,.6)*lines*.67;
+  gl_FragColor=vec4(mix(ink,vec3(.56,1.,1.),edge),1.);
+ }`
+})
+const decals=[]
+office.traverse(o=>{if(o.isMesh&&(o.material.isShadowMaterial||o.geometry.type==='PlaneGeometry'&&o.material.transparent))decals.push(o)})
+function draftingMode(on){
+ drafting=on
+ modelButton.setAttribute('aria-pressed',String(on))
+ meter.hidden=!on
+ wrapper.classList.toggle('drafting',on)
+ start()
+}
+modelButton.onclick=()=>draftingMode(!drafting)
+cut.oninput=start
+el('.exit-model').onclick=()=>{draftingMode(false);modelButton.focus({preventScroll:true})}
+openModel.onclick=()=>{draftingMode(true);wrapper.scrollIntoView({behavior:motion.matches?'instant':'smooth'});modelButton.focus({preventScroll:true})}
+document.addEventListener('keydown',e=>{if(drafting&&e.key==='Escape'&&!el('dialog[open]'))draftingMode(false)})
+extras.addEventListener('click',()=>{if(drafting)draftingMode(false)})
 const ratio=()=>Math.min(devicePixelRatio,innerWidth<=760?1.65:1.4,1900/hero.clientWidth)
 function setup(div,scene,labMode){
  const r=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:false})
@@ -971,6 +1043,24 @@ function setup(div,scene,labMode){
   if(!hasMap||r.getContext().isContextLost())return
   r.render(scene,cam)
   if(!labMode){
+   if(modelButton.hidden)modelButton.hidden=openModel.hidden=false
+   if(drafting){
+    const triangles=r.info.render.triangles
+    const label=triangles.toLocaleString('en-US')+(isEn?' triangles':' 个三角面')
+    if(el('#facets').textContent!==label)el('#facets').textContent=label
+    const x=Math.round(w*(1-Number(cut.value)/100))
+    if(x<w){
+     const hidden=decals.filter(o=>o.visible)
+     hidden.forEach(o=>o.visible=false)
+     r.setScissor(x,0,w-x,h);r.setScissorTest(true)
+     scene.overrideMaterial=blueprint
+     r.shadowMap.enabled=false
+     try{r.render(scene,cam)}finally{
+      r.shadowMap.enabled=true;scene.overrideMaterial=null;r.setScissorTest(false)
+      hidden.forEach(o=>o.visible=true)
+     }
+    }
+   }
    const axis=windowEdge.set(1,0,0).applyMatrix4(view.matrixWorld).project(cam)
    projected.set(0,0,0).applyMatrix4(view.matrixWorld).project(cam)
    const angle=Math.atan2((projected.y-axis.y)*h,(axis.x-projected.x)*w)
@@ -988,11 +1078,11 @@ function setup(div,scene,labMode){
    }
    extras.hidden=dial.hidden=false
   }
-  div.classList.add('ready')
+  if(!div.classList.contains('ready'))div.classList.add('ready')
  },resize}
  r.domElement.addEventListener('webglcontextlost',e=>{
-  e.preventDefault();div.classList.remove('ready')
-  if(!labMode){roomLost=true;target=night>=.5?1:0;theme()}
+  e.preventDefault();div.classList.remove('ready');if(labMode)deck.hidden=true
+  if(!labMode){modelButton.hidden=openModel.hidden=true;draftingMode(false);roomLost=true;target=night>=.5?1:0;theme()}
  })
  r.domElement.addEventListener('webglcontextrestored',()=>{resize();if(!labMode){roomLost=false;theme()}start()})
  return state
@@ -1032,6 +1122,27 @@ function pose(){
   o.position.set(Math.sin(7*v+i)*.058,.027+v*.46,0)
   o.scale.set(.046*v+.027,.042+.043*v,.037);o.material.opacity=.36*Math.sin(v*Math.PI)})
 }
+// Scrolling, scrubbing and dragging are independent of the ambient pose.
+const deck=el('.scan-deck'),scrub=el('#slice'),percent=el('#percent')
+let depth=null,spin=0,turnAt=-Infinity,drag=null
+scrub.addEventListener('input',()=>{depth=Number(scrub.value)/100;start()})
+el('.turntable').addEventListener('click',()=>{
+ if(motion.matches){spin+=Math.PI/2;turnAt=-Infinity}
+ else turnAt=performance.now()
+ start()
+})
+scanner.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0)return
+ drag={x:e.clientX,origin:spin}
+ turnAt=-Infinity
+ scanner.setPointerCapture(e.pointerId)
+})
+scanner.addEventListener('pointermove',e=>{
+ if(!drag||!e.isPrimary)return
+ spin=drag.origin+(e.clientX-drag.x)*.019
+ start()
+})
+scanner.addEventListener('lostpointercapture',()=>{drag=null})
 function draw(now){
  running=false
  if(document.hidden||document.querySelector('dialog[open]'))return
@@ -1054,14 +1165,20 @@ function draw(now){
  try{
  if(!b)b=setup(scanner,lab,true)
  let step=Math.min(1,Math.max(0,(innerHeight*.04-bounds.top)/Math.max(1,bounds.height-innerHeight)))
- const s=playing&&bounds.height>innerHeight+2?step:.36
+ const s=depth??(playing&&bounds.height>innerHeight+2?.1+.79*step:.36)
+ const turn=Math.max(0,Math.min(1,(now-turnAt)/1370))
+ if(turn<1)start()
+ const rotation=spin+Math.PI*2*(turn*turn*(3-2*turn))
  scan.value=4.25*s;plane.constant=-scan.value;bar.position.y=scan.value;bar.visible=s>.01&&s<.99
- stand.g.rotation.y=duplicate.rotation.y=.206*Math.sin(t*.77)+mx*.186;stand.head.rotation.x=projectedHead.rotation.x=-.12
- el('#percent').textContent=String(Math.round(s*100)).padStart(3,'0')
+ stand.g.rotation.y=duplicate.rotation.y=rotation+.206*Math.sin(t*.77)+mx*.186;stand.head.rotation.x=projectedHead.rotation.x=-.12
+ const value=String(Math.round(s*100))
+ if(scrub.value!==value)scrub.value=value
+ if(percent.textContent!==value+'%')percent.textContent=value+'%'
  dots.rotation.y=t*.16;orbits.visible=bar.visible
  orbits.rotation.y=t*1.16;orbits.position.y=scan.value
  b.draw()
- }catch{skipLab=true;scanner.classList.remove('ready')}
+ deck.hidden=!scanner.classList.contains('ready')
+ }catch{skipLab=true;scanner.classList.remove('ready');deck.hidden=true}
  }
  if(playing&&a&&((top&&!roomLost)||(next&&!skipLab)))start()
  }

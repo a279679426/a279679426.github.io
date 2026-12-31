@@ -20,6 +20,17 @@ Pause motion in the top bar. Browsers without WebGL 2 show a still render of the
 
 Try the guitar, video camera, skyline and plant, then look at the robot. The window has a different surprise at night.
 
+## 动手试一试 / Try it yourself
+
+- [今天你当导演](https://a279679426.github.io/#workbench) 用开会和拼单两个模拟场景，练习从评论中找具体问题、设计开头和核对 AI 的结果。练习在本地运行，没有接入在线模型。
+- [工作室](https://a279679426.github.io/)里，点名字旁边的星星，拖动滑块对比正常材质和空间网格。点杯子可以抽一篇经验。集齐四枚印章，可以翻看并保存一张带上海当天邮戳的明信片。
+- [个人介绍](https://a279679426.github.io/#about)里可以旋转人物并调整全息扫描高度。3D 需要 WebGL 2。静态版也能集章。
+- 经验收藏和集章进度只存于当前浏览器。可以在「经验 → 收藏」删除单篇书签，在工作室票根上重新集章。
+
+Try [the directing exercise](https://a279679426.github.io/en/#workbench) with two sets of sample comments. Choose an opening shot and take away a prompt to test. The exercise runs locally without a model connection.
+
+Tap the star beside my name to compare the two 3D render passes. Tap the mug for a note. Collect all four stamps in the room to save a dated Shanghai postcard. In [About](https://a279679426.github.io/en/#about), drag to rotate the figure or adjust the scan height. Bookmarks and stamps stay in the current browser.
+
 ## 站内搜索 / Site search
 
 按 `/` 或点导航栏里的放大镜。可以输入中文或英文，例如“公众号”或 “BountyLand”。项目目录的筛选结果也可以直接分享网址。
