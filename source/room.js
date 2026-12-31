@@ -973,7 +973,7 @@ for (const [i,{button}] of deskPins.entries()){
 }
 // Compare two material passes of the same geometry. Only draw the second
 // pass when requested, and scissor it to the visible portion of the stage.
-const modelButton=el('.xray'),cut=el('#cut'),meter=el('#model-view'),openModel=el('.open-model')
+const modelButton=el('.xray'),cut=el('#cut'),meter=el('#model-view')
 let drafting=false
 const blueprint=new T.ShaderMaterial({
  vertexShader:`
@@ -1020,7 +1020,6 @@ function draftingMode(on){
 modelButton.onclick=()=>draftingMode(!drafting)
 cut.oninput=start
 el('.exit-model').onclick=()=>{draftingMode(false);modelButton.focus({preventScroll:true})}
-openModel.onclick=()=>{draftingMode(true);wrapper.scrollIntoView({behavior:motion.matches?'instant':'smooth'});modelButton.focus({preventScroll:true})}
 document.addEventListener('keydown',e=>{if(drafting&&e.key==='Escape'&&!el('dialog[open]'))draftingMode(false)})
 extras.addEventListener('click',()=>{if(drafting)draftingMode(false)})
 const ratio=()=>Math.min(devicePixelRatio,innerWidth<=760?1.65:1.4,1900/hero.clientWidth)
@@ -1043,7 +1042,7 @@ function setup(div,scene,labMode){
   if(!hasMap||r.getContext().isContextLost())return
   r.render(scene,cam)
   if(!labMode){
-   if(modelButton.hidden)modelButton.hidden=openModel.hidden=false
+   if(modelButton.hidden)modelButton.hidden=false
    if(drafting){
     const triangles=r.info.render.triangles
     const label=triangles.toLocaleString('en-US')+(isEn?' triangles':' 个三角面')
@@ -1082,7 +1081,7 @@ function setup(div,scene,labMode){
  },resize}
  r.domElement.addEventListener('webglcontextlost',e=>{
   e.preventDefault();div.classList.remove('ready');if(labMode)deck.hidden=true
-  if(!labMode){modelButton.hidden=openModel.hidden=true;draftingMode(false);roomLost=true;target=night>=.5?1:0;theme()}
+  if(!labMode){modelButton.hidden=true;draftingMode(false);roomLost=true;target=night>=.5?1:0;theme()}
  })
  r.domElement.addEventListener('webglcontextrestored',()=>{resize();if(!labMode){roomLost=false;theme()}start()})
  return state

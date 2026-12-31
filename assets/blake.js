@@ -7,7 +7,7 @@
  const sections=anchors.map(a=>$(a.hash))
  function refresh(){
   const box=$('#about').getBoundingClientRect()
-  topbar.classList.toggle('dark',box.top<=38&&box.bottom>38)
+  topbar.classList.toggle('dark',box.top<=38&&box.bottom>topbar.offsetHeight+20)
   const sheet=$('.sheet').getBoundingClientRect()
   topbar.classList.toggle('over-paper',sheet.top<=topbar.offsetHeight+24&&sheet.bottom>38)
   const honors=$('#honors').getBoundingClientRect()
@@ -19,12 +19,42 @@
  }
  addEventListener('scroll',refresh,{passive:true});addEventListener('resize',refresh);refresh()
  const viewer=$('.viewer'), target=$('.viewer img'), zoom=$('.zoom'), en=document.documentElement.lang==='en'
- let current=0,photos=[]
+ let current=0,photos=[],origin=null,swipe=null
+ const closeButton=light.querySelector('.close')
+ // A non-modal dialog can otherwise focus the end of the document on mobile.
+ function openPhoto(button){
+  if(origin)return
+  origin={button,x:scrollX,y:scrollY,width:innerWidth,top:button.getBoundingClientRect().top}
+  document.documentElement.classList.add('viewing-photo')
+  if(typeof light.showModal==='function'){
+   try{light.showModal()}catch{light.setAttribute('open','')}
+  }else light.setAttribute('open','')
+  closeButton.focus({preventScroll:true})
+ }
+ function restorePage(){
+  if(!origin||light.hasAttribute('open'))return
+  const {button,x,y,width,top}=origin
+  origin=swipe=null
+  light.classList.remove('view-project')
+  document.documentElement.classList.remove('viewing-photo')
+  button.focus({preventScroll:true})
+  // When the phone rotated, follow the thumbnail through the layout change.
+  const returnY=width===innerWidth?y:scrollY+button.getBoundingClientRect().top-Math.min(top,innerHeight*.4)
+  if(scrollX!==x||scrollY!==returnY)window.scrollTo({left:x,top:returnY,behavior:'instant'})
+ }
+ function closePhoto(){
+  if(typeof light.close==='function')light.close()
+  else light.removeAttribute('open')
+  restorePage()
+ }
+ light.addEventListener('close',restorePage)
+ light.addEventListener('cancel',e=>{e.preventDefault();closePhoto()})
  function magnify(on){
   viewer.classList.toggle('zoomed',on)
   zoom.setAttribute('aria-pressed',String(on))
   zoom.textContent=on?(en?'Fit':'还原'):(en?'Zoom':'放大')
-  viewer.scrollTo(on?(viewer.scrollWidth-viewer.clientWidth)/2:0,on?(viewer.scrollHeight-viewer.clientHeight)/2:0)
+  viewer.scrollLeft=on?(viewer.scrollWidth-viewer.clientWidth)/2:0
+  viewer.scrollTop=on?(viewer.scrollHeight-viewer.clientHeight)/2:0
  }
  function change(i){
   current=(i+photos.length)%photos.length
@@ -35,35 +65,60 @@
   target.src=source.src;target.alt=source.alt
   $('#caption').textContent=source.alt+'  '+(current+1)+' / '+photos.length
  }
- target.onerror=()=>{target.hidden=zoom.hidden=true;$('.viewer p').hidden=false}
+ target.onerror=()=>{magnify(false);target.hidden=zoom.hidden=true;$('.viewer p').hidden=false}
  zoom.onclick=()=>magnify(!viewer.classList.contains('zoomed'))
  target.onclick=()=>{if(viewer.classList.contains('zoomed'))magnify(false)}
  for(const selector of ['.pic','.certificate']){
   const group=[...document.querySelectorAll(selector)]
   group.forEach((p,i)=>{
-   p.onclick=()=>{photos=group;change(i);light.showModal()}
-   if(selector==='.certificate'){
-    const img=p.querySelector('img')
-    img.onerror=()=>{img.hidden=true;img.nextElementSibling.hidden=false}
-    if(img.complete&&!img.naturalWidth)img.onerror()
+   p.onclick=()=>{photos=group;change(i);openPhoto(p)}
+   const img=p.querySelector('img')
+   img.onerror=()=>{
+    img.hidden=true
+    if(selector==='.certificate')img.nextElementSibling.hidden=false
+    else p.classList.add('photo-missing')
    }
+   if(img.complete&&!img.naturalWidth)img.onerror()
   })
  }
- light.addEventListener('close',()=>light.classList.remove('view-project'))
  document.querySelectorAll('.work').forEach(link=>{
   link.addEventListener('blake-preview',()=>{
    photos=[...document.querySelectorAll('.work')].filter(item=>item.querySelector('img'))
    if(!photos.includes(link))return
    light.classList.add('view-project')
    change(photos.indexOf(link))
-   light.showModal()
+   openPhoto(link.closest('.project-housing')?.querySelector('.expand')||link)
   })
  })
- $('.close').onclick=()=>light.close()
+ closeButton.onclick=closePhoto
  $('.next').onclick=()=>change(current+1)
  $('.prev').onclick=()=>change(current-1)
- light.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')change(current-1);if(e.key==='ArrowRight')change(current+1)})
- light.addEventListener('click',e=>{if(e.target===light)light.close()})
+ light.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();closePhoto()}
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+   e.preventDefault()
+   change(current+(e.key==='ArrowLeft'?-1:1))
+  }
+  if(e.key==='Tab'){
+   const edge=light.querySelector('.next')
+   if(e.shiftKey&&e.target===closeButton){e.preventDefault();edge.focus()}
+   else if(!e.shiftKey&&e.target===edge){e.preventDefault();closeButton.focus()}
+  }
+ })
+ light.addEventListener('click',e=>{if(e.target===light||e.target===viewer)closePhoto()})
+ viewer.addEventListener('touchstart',e=>{
+  swipe=e.touches.length===1&&!viewer.classList.contains('zoomed')?e.touches[0]:null
+ },{passive:true})
+ viewer.addEventListener('touchcancel',()=>{swipe=null})
+ viewer.addEventListener('touchend',e=>{
+  if(!swipe)return
+  const t=e.changedTouches[0],dx=t.clientX-swipe.clientX,dy=t.clientY-swipe.clientY
+  swipe=null
+  if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.4){
+   if(e.cancelable)e.preventDefault()
+   change(current+(dx<0?1:-1))
+  }
+ },{passive:false})
 })()
 ;(()=>{
  const section=document.getElementById('coaching')

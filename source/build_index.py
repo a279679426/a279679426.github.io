@@ -19,9 +19,9 @@ def collect(folder,en):
  ('top','上海工作室 · 彩蛋和明信片','Studio hunt and Shanghai postcard','票根 探索 盖章 机器人 吉他 彩蛋 咖啡 桌面 互动 首页 上海工作室 robot surprise easter egg postcard'),
  ('about','全息人物扫描','Hologram scanner','3D 旋转 全息 模型 scanner hologram rotate'),
  ('bio','认识 Blake · 郑丁铭','About Blake Zheng','自我介绍 技术 栈 丁丁 个人经历 上海 Dingming Shanghai'),
- ('training','健身私教与训练方法','Strength training and coaching','胸 背 两练 健身 训练 gym training fitness'),
+ ('training','健身私教与训练方法','Strength training and coaching','胸 背 肩 两练 健身 训练 体态纠正两练理论 圆肩 驼背 翼状肩胛 gym training fitness posture back shoulders'),
  ('team-projects','Web3 黑客松团队项目','Web3 hackathon projects','web3 hackathon 团队'),
- ('honors','研究、比赛与技术认证','Research, competitions and certifications','论文 证书 荣誉 竞赛 比赛 awards certificates')]:
+ ('honors','比赛与技术认证','Competitions and certifications','证书 荣誉 竞赛 比赛 awards certificates')]:
   item('index.html#'+path,'visit',lang('服务','Services') if path in ['coaching','contact','training'] else lang('关于我','About'),lang(zh,eng),'',keys)
  for path,summary,body in re.findall(r'<details name="ai-case" id="(case-[a-z]+)"[^>]*><summary>(.*?)</summary>(.*?)</details>',home,re.S):
   item('index.html#'+path,'visit',lang('AI 私教','AI coaching'),clean(summary),capture('<p>(.*?)</p>',body),clean(body))
