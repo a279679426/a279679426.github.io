@@ -8,9 +8,9 @@ I’m Blake Zheng, a founder and hands-on AI coach in Shanghai. I work with peop
 
 ## 上海工作室 / Shanghai studio
 
-点击上海时间旁的开关切换昼夜。点一下 Blake 可以打招呼，书架、机器人和哑铃旁的橙色圆点分别通往经验、项目和健身。项目右上角的放大镜可以打开原图，支持键盘左右键切换。
+点击上海时间旁的开关切换昼夜。点击 Blake 可以打招呼，直接点机器人会收到爱心和互动提示。书架、机器人和哑铃旁的橙色圆点分别通往经验、项目和健身。项目右上角的放大镜可以打开原图，支持键盘左右键切换。
 
-Use the switch next to Shanghai time to change the light. Tap Blake to say hello. The orange dots beside the books, robot and dumbbell lead to field notes, projects and fitness. Open a project screenshot with the magnifier and browse with the arrow keys.
+Use the switch next to Shanghai time to change the light. Tap Blake to say hello, or tap the robot itself for heart eyes and hints. The orange dots beside the books, robot and dumbbell lead to field notes, projects and fitness. Open a project screenshot with the magnifier and browse with the arrow keys.
 
 右上角可以暂停动画。浏览器不支持 WebGL 2 时会显示预先渲染的工作室，仍可通过导航访问各个板块。
 

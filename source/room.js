@@ -832,11 +832,17 @@ for(let i=0;i<3;i++){
 }
 const dial=el('.daylight'),greet=el('.greet'),extras=el('.stops'),wrapper=el('.hero')
 let night=0,target=0,prev=-1,hello=0,signal=0,signalTime=0
-const deskPins=[['.book-pin',study,[-3.04,4.68,-.5]],['.bot-pin',study,[3.25,3.47,.07]],['.gym-pin',weight,[-.08,.22,.151]],['.greet',office,[-.185,3.059,1.71]]].map(([id,obj,pt])=>({button:el(id),obj,v:new T.Vector3(...pt)}))
+const deskPins=[['.book-pin',study,[-3.04,4.68,-.5]],['.bot-pin',study,[2.871,2.952,.022]],['.gym-pin',weight,[-.08,.22,.151]],['.greet',office,[-.185,3.059,1.71]]].map(([id,obj,pt])=>({button:el(id),obj,v:new T.Vector3(...pt)}))
 // Use real time for these one-shot reactions, independently of the ambient loop.
 // Find the four props in any order. A second round works without a page reload.
 const discoveries=new Set()
-let surprise=-Infinity
+let surprise=-Infinity,tappedAt=-Infinity
+const botPin=el('.bot-pin')
+const robot={button:el('.bot-play'),obj:bot,v:new T.Vector3(0,.005,.06),width:1.08,height:1.4}
+robot.button.addEventListener('click',()=>{
+ tappedAt=performance.now()
+ start()
+})
 const candy=new T.Shape()
 candy.moveTo(0,-.94)
 candy.bezierCurveTo(-.27,-.64,-1.15,-.12,-.93,.55)
@@ -855,7 +861,7 @@ const hearts=Array.from({length:5},(_,i)=>{
  return o
 })
 delight.traverse(o=>{o.castShadow=o.receiveShadow=false})
-function celebrate(progress,reduced){
+function celebrate(progress,reduced,shower){
  const on=progress>=0&&progress<1
  delight.visible=on
  for(const eye of leds)eye.visible=!on
@@ -867,7 +873,7 @@ function celebrate(progress,reduced){
  wings.forEach((wing,i)=>wing.rotation.z+=(i?1:-1)*lift*1.16)
  hearts.forEach((o,i)=>{
   const u=reduced?.5:(progress-i*.112)/.55
-  o.visible=u>0&&u<1&&(!reduced||i<3)
+  o.visible=shower&&u>0&&u<1&&(!reduced||i<3)
   if(!o.visible)return
   const side=reduced?(i-1):i%2?-1:1
   o.position.set(side*(.417+.475*u)+.05*Math.sin(i*2),.2+(reduced?1.28-.53*Math.abs(side):1.78*u),.49)
@@ -901,12 +907,14 @@ function playProps(now){
  const u=age(toys[0]),v=age(toys[1])
  const skyAge=age(toys[2],2240),bloomAge=age(toys[3],2490)
  const reward=(now-surprise)/(small?1750:2350)
- const done=Math.min(u,v,skyAge,bloomAge,reward)>=1
+ const greeting=Math.max(0,(now-tappedAt)/1850)
+ const done=Math.min(u,v,skyAge,bloomAge,reward,greeting)>=1
  if(propsResting&&done)return false
  propsResting=done
  fly(skyAge,small)
  flower(bloomAge,small)
- celebrate(reward,small)
+ const shower=reward>=0&&reward<1
+ celebrate(shower?reward:greeting,small,shower)
  const ring=Math.min(u,1),shot=Math.min(v,1)
  const stroke=small?0:Math.sin(5*Math.PI*ring)*Math.sin(Math.PI*ring)**.72*(1-ring)*.325
  guitar.rotation.z=-.088+stroke
@@ -934,7 +942,8 @@ function playProps(now){
  cyan.color.set(v<.41?0x258def:0x00efa8)
  return !done
 }
-const hitTargets=[...deskPins,...toys]
+const sizedTargets=[...toys,robot]
+const hitTargets=[...deskPins,...sizedTargets]
 const projected=new T.Vector3(),windowEdge=new T.Vector3()
 for (const [i,{button}] of deskPins.entries()){
  function point(){signal=i+1;signalTime=t}
@@ -967,10 +976,13 @@ function setup(div,scene,labMode){
    const angle=Math.atan2((projected.y-axis.y)*h,(axis.x-projected.x)*w)
    for(const {button,obj,v} of hitTargets){
     projected.copy(v).applyMatrix4(obj.matrixWorld).project(cam)
-    button.style.transform='translate3d('+((projected.x+1)*w/2).toFixed(0)+'px,'+((1-projected.y)*h/2).toFixed(0)+'px,0) translate(-50%,-50%)'+(obj===view?' rotate('+angle+'rad)':'')
+    let x=(projected.x+1)*w/2,y=(1-projected.y)*h/2
+    // Keep the link clear of the moving face, including small touch screens.
+    if(button===botPin){x+=Math.max(24,.62*h/height);y-=Math.max(36,.54*h/height)}
+    button.style.transform='translate3d('+x.toFixed(0)+'px,'+y.toFixed(0)+'px,0) translate(-50%,-50%)'+(obj===view?' rotate('+angle+'rad)':'')
    }
    greet.style.width=greet.style.height=1.63*h/height+'px'
-   for(const prop of toys){
+   for(const prop of sizedTargets){
     prop.button.style.width=Math.max(44,prop.width*h/height)+'px'
     prop.button.style.height=Math.max(44,prop.height*h/height)+'px'
    }
@@ -980,7 +992,7 @@ function setup(div,scene,labMode){
  },resize}
  r.domElement.addEventListener('webglcontextlost',e=>{
   e.preventDefault();div.classList.remove('ready')
-  if(!labMode){roomLost=true;extras.hidden=true;target=night>=.5?1:0;theme()}
+  if(!labMode){roomLost=true;target=night>=.5?1:0;theme()}
  })
  r.domElement.addEventListener('webglcontextrestored',()=>{resize();if(!labMode){roomLost=false;theme()}start()})
  return state

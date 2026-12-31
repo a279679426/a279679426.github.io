@@ -668,3 +668,22 @@ dialog .zoom{width:auto;color:var(--navy);font-size:15px;font-weight:700}
  html[lang=en] .local-time{gap:8px;font-size:13px;margin-left:0}
  html[lang=en] .daylight{transform:scale(.91);transform-origin:left}
 }
+
+/* The robot and the projects dot are separate targets, also in the still view. */
+.stops .bot-play{border-radius:39%;z-index:2}
+.stops .bot-pin{z-index:1}
+.bot-play span{position:absolute;right:calc(100% + 7px);bottom:51%;white-space:nowrap;pointer-events:none;background:#fffdf5;color:#233b70;border-radius:19px 19px 4px 19px;padding:10px 15px;box-shadow:0 3px 0 #e5be8e,0 5px 18px #321c1830;font:700 clamp(13px,1.15vw,17px)/1.3 var(--type);opacity:0;transform:scale(.78) translateY(4px);transform-origin:bottom right;transition:opacity .1s,transform .23s cubic-bezier(.2,.9,.4,1.3)}
+.bot-play.hi span{opacity:1;transform:none}
+.stage:not(.ready)>canvas{visibility:hidden}
+.stage:not(.ready)+.stops{container-type:size;--pixel:min(100cqw / 1388,100cqh / 1037);--cx:438;--cy:2;--unit:120}
+.stage:not(.ready)+.stops>:not(.bot-play,.bot-pin){display:none}
+.stage:not(.ready)+.stops>.bot-play,.stage:not(.ready)+.stops>.bot-pin{
+ left:calc(50% + var(--cx)*var(--pixel));top:calc(50% + var(--cy)*var(--pixel));transform:translate(-50%,-50%)!important
+}
+.stage:not(.ready)+.stops>.bot-play{width:max(44px,var(--unit)*1.08*var(--pixel))!important;height:max(48px,var(--unit)*1.4*var(--pixel))!important}
+.stage:not(.ready)+.stops>.bot-pin{translate:max(24px,var(--unit)*.62*var(--pixel)) min(-36px,var(--unit)*-.54*var(--pixel))}
+@media(max-width:760px){
+ .stage:not(.ready)+.stops{--pixel:min(100cqw / 896,100cqh / 868);--cx:302;--cy:-13;--unit:100}
+ .bot-play span{padding:8px 12px}
+}
+@media(max-width:980px),(max-height:660px){.bot-play span{right:72%;bottom:112%}}

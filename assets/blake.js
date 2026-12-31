@@ -224,3 +224,22 @@ inRoom();addEventListener('scroll',inRoom,{passive:true});addEventListener('resi
  }
  shelf.classList.add('bookcase')
 })()
+
+// The still studio can answer taps even before the 3D bundle is available.
+;(()=>{
+ const bot=document.querySelector('.bot-play')
+ if(!bot)return
+ const stage=document.querySelector('.stage'),bubble=bot.querySelector('span')
+ const en=document.documentElement.lang==='en'
+ const hints=en?['A heart for you!','Try the guitar!','Tap the skyline!','Say cheese!','Tap the plant!']:['嗨，给你比个心！','试试拨动吉他！','点点窗外的上海！','对着镜头笑一个！','戳戳旁边的盆栽！']
+ const still=en?['Hi there! ♥','Dot → projects']:['嗨，找到我啦！♥','点橙色圆点看项目']
+ let count=0,timer
+ bot.addEventListener('click',()=>{
+  const lines=stage.classList.contains('ready')?hints:still
+  bubble.textContent=lines[count++%lines.length]
+  bot.classList.add('hi')
+  clearTimeout(timer)
+  timer=setTimeout(()=>{bot.classList.remove('hi');bubble.textContent=''},2400)
+ })
+ bot.parentElement.hidden=false
+})()
