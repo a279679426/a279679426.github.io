@@ -30,8 +30,8 @@ export function createView(canvas){
  function thread(g,c,path,r){
   return mesh(g,c,new T.TubeGeometry(new T.CatmullRomCurve3(path.map(p=>new T.Vector3(...p))),16,r,6),0,0,0)
  }
- const figure=pivot(scene),body=pivot(figure,0,.65),head=pivot(body,0,1.203,.015),face=makeHead(true)
- face.scale.multiply(new T.Vector3(1.265,1.20,1.23))
+ const figure=pivot(scene),body=pivot(figure,0,.65),head=pivot(body,0,1.203,.015),face=makeHead()
+ face.scale.setScalar(1.13)
  head.add(face)
  const jersey=0x252235,cuff=0x373348,orange=0xff9422,skin=0xf3ae88,white=0xfff5df
  oval(body,jersey,0,.36,0,.449,.444,.321)

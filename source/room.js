@@ -1,12 +1,15 @@
-import {makeHead} from './sculpt.js'
+import {makeHead,patch,portraitReady} from './sculpt.js'
 import {createView} from './figurine.js'
 import {mountBuddy} from './buddy-ui.js'
 // Blake's Shanghai studio. Original scene, inspired by David Heckhoff's portfolio https://david-hckh.com/
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
-const figureURL=new URL('mini-blake.webp?v=clay12',document.currentScript.src).href
-document.addEventListener('DOMContentLoaded',()=>mountBuddy(createView,figureURL),{once:true})
-if(document.querySelector('.hero .stage'))initStudio()
+const figureURL=new URL('mini-blake.webp?v=blake13',document.currentScript.src).href
+document.addEventListener('DOMContentLoaded',async()=>{
+ const ready=await portraitReady
+ if(ready&&document.querySelector('.hero .stage'))initStudio()
+ mountBuddy(ready?createView:()=>{throw new Error('Portrait unavailable')},figureURL)
+},{once:true})
 function initStudio(){
 const el=s=>document.querySelector(s),hero=el('.stage'),scanner=el('.person'),motion=matchMedia('(prefers-reduced-motion: reduce)')
 let playing=!motion.matches, pause=el('#pause'),isEn=document.documentElement.lang==='en',running=false,t=0,last=0,before=0,px=0,py=0,mx=0,my=0,sc=0,frame
@@ -43,20 +46,6 @@ yarn.wrapS=yarn.wrapT=T.RepeatWrapping
 yarn.repeat.set(5,5)
 const cloth=new T.MeshStandardMaterial({map:yarn,color:0xc2c3cb,roughness:.82})
 
-function patch(nx,ny,point){
- const pos=[],uv=[],indices=[]
- for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
-  const u=i/nx,v=j/ny,p=point(u,v)
-  pos.push(p[0],p[1],p[2]);uv.push(p[3]??u,p[4]??v)
-  const a=j*(nx+1)+i
-  if(j<ny&&i<nx)indices.push(a,a+1,a+nx+1,a+1,a+nx+2,a+nx+1)
- }
- const geom=new T.BufferGeometry()
- geom.setAttribute('position',new T.Float32BufferAttribute(pos,3))
- geom.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
- geom.setIndex(indices);geom.computeVertexNormals()
- return geom
-}
 const smooth=T.MathUtils.smoothstep
 function portrait(head){
  const model=makeHead()
@@ -498,7 +487,7 @@ fragmentShader:`varying vec3 norm;varying vec3 view;varying float h;uniform floa
 void main(){if(h>scan)discard;float rim=pow(1.-abs(dot(normalize(norm),normalize(view))),2.2);float bands=.5+.5*sin(h*185.);gl_FragColor=vec4(mix(vec3(.025,.38,.76),vec3(.17,.99,1.),rim+.11*bands),.54+.44*rim+.07*bands);}`,transparent:true,depthWrite:false})
 const duplicate=stand.g.clone(true)
 const projectedHead=duplicate.getObjectByName('portrait')
-duplicate.traverse(o=>{if(o.isMesh){if(["closed","lens","lights"].includes(o.name))o.visible=false;o.material=holo;o.castShadow=false;o.receiveShadow=false}})
+duplicate.traverse(o=>{if(o.isMesh){o.material=holo;o.castShadow=false;o.receiveShadow=false}})
 lab.add(duplicate)
 const plane=new T.Plane(new T.Vector3(0,1,0),0)
 const clipped=new Map()
