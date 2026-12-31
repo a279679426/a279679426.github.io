@@ -27,9 +27,6 @@ export function createView(canvas){
  }
  function box(g,c,x,y,z,a,b,d,r){return mesh(g,c,new RoundedBoxGeometry(a,b,d,2,r),x,y,z)}
  function shaft(g,c,x,y,z,a,b,r=a){return mesh(g,c,new T.CylinderGeometry(a,r,b,20),x,y,z)}
- function thread(g,c,path,r){
-  return mesh(g,c,new T.TubeGeometry(new T.CatmullRomCurve3(path.map(p=>new T.Vector3(...p))),16,r,6),0,0,0)
- }
  const figure=pivot(scene),body=pivot(figure,0,.65),head=pivot(body,0,1.203,.015),face=makeHead()
  face.scale.setScalar(1.13)
  head.add(face)
@@ -61,17 +58,19 @@ export function createView(canvas){
   box(leg,orange,0,-.495,.256,.209,.088,.099,.036)
   box(leg,white,0,-.505,.303,.139,.031,.019,.009)
  }
- // His street-interview camera hangs on its own pivot.
- thread(body,orange,[[-.26,.65,.164],[-.25,.474,.283],[-.194,.339,.342],[.16,.339,.342],[.253,.474,.283],[.26,.65,.164]],.021)
- const camera=pivot(body,0,.274,.351)
- box(camera,0x101423,0,0,0,.49,.318,.17,.041)
- box(camera,0xe1c7aa,0,.112,.006,.484,.075,.165,.025)
- box(camera,0x232632,.02,.16,0,.177,.097,.159,.025)
- box(camera,orange,-.143,.158,0,.084,.037,.085,.015)
- for(const [c,r,z] of [[0xffaa54,.134,.099],[0x151727,.112,.131],[0x345887,.081,.157],[0x161a29,.057,.169]]){
-  shaft(camera,c,.021,0,z,r,.048).rotation.x=Math.PI/2
+ // A small enamel pin with a bevelled brass rim.
+ const pin=pivot(body,.074,.354,.327)
+ const star=new T.Shape()
+ star.moveTo(0,.164)
+ for(let i=0;i<4;i++){
+  const a=i*Math.PI/2,c=Math.cos(a),s=Math.sin(a)
+  star.quadraticCurveTo(-.033*c-.033*s,.033*c-.033*s,-.164*c,-.164*s)
  }
- oval(camera,white,-.01,.03,.201,.018)
+ const jewel=mesh(pin,0xffa327,new T.ExtrudeGeometry(star,{depth:.019,bevelSegments:3,bevelThickness:.009,bevelSize:.014,curveSegments:6}),0,0,0)
+ jewel.material.emissive.setHex(0x7b3102)
+ const inlay=mesh(pin,0xffef9e,new T.ShapeGeometry(star),0,0,.03)
+ inlay.scale.setScalar(.87)
+ oval(pin,0xffdd71,.138,.114,0,.032)
  const shadow=pos(scene,new T.Mesh(new T.PlaneGeometry(1.64,.47),new T.ShaderMaterial({
   vertexShader:'varying vec2 v;void main(){v=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'varying vec2 v;uniform float amount;void main(){gl_FragColor=vec4(.143,.078,.045,amount*exp(-18.*dot(v,v)));}',
@@ -101,7 +100,7 @@ export function createView(canvas){
    arm.rotation.set(-.15-.44*flying-.78*nap,s*.13+(i?0:.105*hi),s*(.265+(i?0:hi*(1.63+.25*sin(p*PI*7)))+lift*6.3+.64*flying+.19*sway*s+.22*bounce))
    feet[i].rotation.set(s*(lift*2+sway*.36),s*.1,s*(.086+lift+.11*flying))
   })
-  camera.rotation.z=-.09+.136*sin(10*t)*flying+.22*tilt+.14*hi
+  pin.rotation.z=-.09+.136*sin(10*t)*flying+.22*tilt+.14*hi
   renderer.render(scene,cam)
  }}
 }

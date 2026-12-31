@@ -4,7 +4,7 @@ import {mountBuddy} from './buddy-ui.js'
 // Blake's Shanghai studio. Original scene, inspired by David Heckhoff's portfolio https://david-hckh.com/
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
-const figureURL=new URL('mini-blake.webp?v=blake13',document.currentScript.src).href
+const figureURL=new URL('mini-blake.webp?v=chat14',document.currentScript.src).href
 document.addEventListener('DOMContentLoaded',async()=>{
  const ready=await portraitReady
  if(ready&&document.querySelector('.hero .stage'))initStudio()

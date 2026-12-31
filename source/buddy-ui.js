@@ -1,3 +1,4 @@
+import {mountChat} from './chat.js'
 // The figurine owns only its own pointer. Swiping anywhere else still scrolls.
 const style = `
 .blake-buddy{
@@ -81,10 +82,12 @@ export function mountBuddy(createView,fallbackURL){
  document.body.append(root)
  const figure=root.querySelector('.buddy-figure'),canvas=root.querySelector('canvas')
  const tab=root.querySelector('.buddy-tab'),bubble=root.querySelector('.buddy-line')
- const hint=t('拖动我，或点一下！','Drag me or tap!')
- const hello=t('我是迷你丁丁，点我打招呼，拖动或按方向键移动，按 Home 复位，按 Esc 收起','Mini Blake. Tap to play. Drag or use arrow keys to move. Home resets, Escape hides.')
+ const hint=t('点我聊天，也能拖动哦','Tap to chat or drag me!')
+ const hello=t('我是迷你丁丁，点我聊天，拖动或按方向键移动，按 Home 复位，按 Esc 收起','Mini Blake. Tap to chat. Drag or use arrow keys to move. Home resets, Escape hides.')
  figure.setAttribute('aria-label',hello)
  figure.title=hint
+ figure.setAttribute('aria-haspopup','dialog')
+ const chat=mountChat(t,fallbackURL,()=>{sync();figure.focus({preventScroll:true});play()})
  const media=matchMedia('(prefers-reduced-motion: reduce)')
  const mobile=matchMedia('(max-width: 760px)')
  const bar=document.querySelector('#nav'),ticket=document.querySelector('.treasure')
@@ -275,7 +278,7 @@ export function mountBuddy(createView,fallbackURL){
   say(line)
  }
  figure.addEventListener('click',e=>{
-  if(!e.detail||!suppressClick)play()
+  if(!e.detail||!suppressClick){say();chat()}
   suppressClick=false
  })
  figure.addEventListener('pointerdown',e=>{
