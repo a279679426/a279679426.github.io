@@ -1,5 +1,5 @@
-// Only a public HTTP endpoint belongs in this bundle. No credentials or persistent history.
-const publicEndpoint=''
+// Only a public HTTP endpoint belongs in this bundle. Keep credentials server-side. The browser owns the transcript.
+const publicEndpoint='https://blake-buddy-chat.a279679426.workers.dev/api/chat'
 const local=location.origin==='http://127.0.0.1:8786'
 const endpoint=local?'/api/chat':publicEndpoint
 
@@ -33,6 +33,10 @@ svg{width:21px;height:21px;stroke:currentColor;stroke-linecap:round;stroke-linej
 .error{font-size:14px;color:#8a3519}
 .error button,a{display:block;width:fit-content;text-decoration:underline;text-underline-offset:3px;font-weight:650;padding:5px 0}
 .footer{padding:10px 14px 12px}
+.confirm{background:#fff3d7;color:#50361c;display:flex;align-items:center;gap:6px;padding:6px 12px;font-size:14px;border-bottom:1px solid #decaab}
+.confirm span{flex:1}
+.confirm button{min-height:40px;padding:0 8px;font-weight:650}
+.confirm .erase{background:#86371b;color:white;border-radius:12px;padding:0 12px}
 .compose{border-radius:22px;border:1px solid #cbbda5;background:white;gap:4px;padding:5px 5px 5px 15px}
 .compose:focus-within{border-color:#4b6285;box-shadow:0 0 0 2px #29539116}
 textarea{min-width:0;flex:1;font-size:16px;line-height:23px;resize:none;max-height:92px;outline:none;border:0;background:none;margin:0;padding:0}
@@ -66,20 +70,23 @@ export function mountChat(t,portrait,onClose){
  document.body.append(dialog)
  const icon=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`
  const up=icon('M12 19V5m-7 7 7-7 7 7')
- const title=t('重新开始','New chat'),close=t('关闭','Close')
+ const title=t('清空此浏览器的记录','Clear this browser’s history'),close=t('关闭','Close')
  const label=!endpoint?t('搜项目、经验或服务…','Find a project or service…'):t('说说你想做的事…','What are you working on?')
  ui.innerHTML=`<style>${styles}</style>
  <div class="frame">
   <div class="head">
    <div class="brand"><div class="face"><img alt=""></div><div><strong>${name} <span style="color:#ffcd75">✦</span></strong>
    <small>${endpoint?'Agnes 3.0 Flash':t('Blake 的网站向导','Blake’s site guide')}</small></div></div>
-   <button class="icon reset" title="${title}" aria-label="${title}">${icon('M3 10a9 9 0 1 1 1.3 7M3 4v6h6')}</button>
+   <button class="icon reset" title="${title}" aria-label="${title}">${icon('M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7')}</button>
    <button class="icon close" title="${close}" aria-label="${close}" autofocus>${icon('M6 6l12 12M6 18 18 6')}</button>
+  </div>
+  <div class="confirm" hidden role="group" aria-label="${title}"><span>${t('清空本地记录？','Clear chat history?')}</span>
+   <button class="cancel">${t('取消','Cancel')}</button><button class="erase">${t('清空','Clear')}</button>
   </div>
   <div class="log" role="log" aria-live="polite" tabindex="0"></div>
   <div class="footer">
    <div class="compose"><textarea maxlength="600" rows="1" enterkeyhint="send" placeholder="${label}" aria-label="${label}"></textarea><button class="send icon"></button></div>
-   <div class="note">${endpoint?t('消息会发给 Agnes AI，请勿填写隐私信息。','Messages go to Agnes AI. Avoid personal details.'):t('站内搜索 · 仅查找本站内容','Site search · Only searches this website')}</div>
+   <div class="note" role="status"></div>
   </div>
  </div>`
  const $=q=>ui.querySelector(q)
@@ -93,6 +100,58 @@ export function mountChat(t,portrait,onClose){
   [t('有哪些开源项目？','Show me the projects'),t('从日常工作入手，可以试试抖音 AI 需求雷达和签前看看。对 Web3 感兴趣，可以看看追光者和 BountyLand。','Explore the Douyin demand radar and contract checker for everyday tasks, or Oracle Capital and BountyLand for Web3.'),'projects.html',t('打开项目库','Browse projects')]
  ]
  let history=[],pending=null
+ const storageKey='blake.mini.v1.'+(endpoint?'chat':'guide')+'.'+t('zh','en')
+ const confirmBox=$('.confirm')
+ function notice(saved){
+  const note=saved?t('本浏览器保存最近 20 轮。','Last 20 turns saved in this browser.'):t('本次记录仅在当前页面可用。','History is only available on this page.')
+  $('.note').textContent=note+(endpoint?t('问题和近期对话会发给 Agnes AI，请勿输入隐私信息。',' Questions and recent context go to Agnes AI. Avoid private details.'):t('仅搜索本站内容。',' Site search only.'))
+ }
+ function validLink(item){
+  return Array.isArray(item)&&item.length===2&&typeof item[0]==='string'&&
+   /^(?:[a-z0-9_-]+\.html)?(?:#[a-z0-9_-]+)?$/i.test(item[0])&&item[0].length>0&&
+   typeof item[1]==='string'&&item[1].length<=200
+ }
+ function load(){
+  try{
+   const value=JSON.parse(localStorage.getItem(storageKey)||'[]')
+   if(!Array.isArray(value))return []
+   return value.slice(-20).filter(row=>Array.isArray(row)&&row.length===3&&
+    typeof row[0]==='string'&&row[0].length<=600&&row[0].trim()&&
+    typeof row[1]==='string'&&row[1].length<=2400&&row[1].trim()&&
+    Array.isArray(row[2])&&row[2].length<=3&&row[2].every(validLink))
+  }catch{notice(false);return []}
+ }
+ function remember(question,answer,links=[]){
+  history=[...history,[question,answer,links.filter(validLink)]].slice(-20)
+  try{localStorage.setItem(storageKey,JSON.stringify(history));notice(true)}catch{notice(false)}
+ }
+ function appendLinks(row,links){
+  for(const [path,label] of links){
+   const a=document.createElement('a')
+   a.href=new URL(path,home);a.textContent=label
+   a.onclick=()=>dialog.close()
+   row.append(a)
+  }
+ }
+ function restore(){
+  start()
+  history=load()
+  if(!history.length)return
+  $('.picks').remove()
+  for(const [question,answer,links] of history){
+   add(question,'me')
+   appendLinks(add(answer),links)
+  }
+  if(!endpoint)picks()
+ }
+ addEventListener('storage',e=>{
+  if(e.key===storageKey||e.key===null){
+   const draft=input.value
+   if(pending&&e.newValue!==null)return
+   restore();input.value=draft;update()
+   log.scrollTop=log.scrollHeight
+  }
+ })
  function add(text,kind=''){
   const row=document.createElement('div')
   row.className='msg '+kind
@@ -108,6 +167,7 @@ export function mountChat(t,portrait,onClose){
   input.style.height=input.scrollHeight+'px'
  }
  function start(){
+  confirmBox.hidden=true
   pending?.abort();pending=null;history=[];input.value='';update()
   log.replaceChildren()
   add(endpoint?t('嗨，我是迷你丁丁。想找个现成的项目，还是聊聊怎么用 AI 解决手头的事？','Hi, I’m Mini Blake. Looking for a project, or want to talk through an AI idea?'):t('嗨，我是迷你丁丁。想从哪里开始逛？也可以输入关键词，比如「街采」或「Web3」。','Hi, I’m Mini Blake. Pick a topic or search this site for “Web3” or “AI coaching”.'))
@@ -125,6 +185,7 @@ export function mountChat(t,portrait,onClose){
     const link=document.createElement('a')
     link.href=new URL(path,home);link.textContent=cta
     link.onclick=()=>dialog.close()
+    remember(question,copy,[[path,cta]])
     add(copy).append(link);picks();log.scrollTop=link.parentNode.previousSibling.offsetTop-log.offsetTop-6
    }
    box.append(btn)
@@ -138,6 +199,7 @@ export function mountChat(t,portrait,onClose){
   const line=add(t('正在查找…','Searching…'))
   log.scrollTop=log.scrollHeight
   function show(){
+   if(!line.isConnected)return
    const terms=text.toLowerCase().match(/[a-z0-9+#]+|[\u3400-\u9fff]+/gu)||[]
    const results=(window.blakeCatalog||[]).map(([path,kind,zh,en,keys])=>{
     const [section,title]=t(zh,en)
@@ -147,6 +209,7 @@ export function mountChat(t,portrait,onClose){
    }).filter(row=>row.score>0).sort((a,b)=>b.score-a.score).slice(0,3)
    line.textContent=results.length?t('可以先看这几页。','Here are some places to start.'):t('没找到匹配的页面。试试短一点的关键词，或直接浏览项目库。','No matches. Try fewer words or browse all projects.')
    if(!results.length)results.push({path:'projects.html',title:t('项目库','All projects')})
+   remember(text,line.textContent,results.map(r=>[r.path,r.title+' ↗']))
    for(const result of results){
     const link=document.createElement('a')
     link.textContent=result.title+' ↗'
@@ -176,20 +239,22 @@ export function mountChat(t,portrait,onClose){
   update()
   try{
    const res=await fetch(endpoint,{method:'POST',credentials:'omit',redirect:'error',headers:{'Content-Type':'application/json'},
-    signal:controller.signal,body:JSON.stringify({question:text,history:history.slice(-3),lang:t('zh','en')})})
+    signal:controller.signal,body:JSON.stringify({question:text,history:history.slice(-3).map(([q,a])=>[q,a.slice(0,900)]),lang:t('zh','en')})})
    if(!res.ok)throw new Error(String(res.status))
    const result=await res.json()
    if(typeof result.answer!=='string'||!result.answer.trim())throw new Error()
    if(pending!==controller)return
    reply.className='msg'
    reply.textContent=result.answer
-   history.push([text,result.answer.slice(0,900)])
+   const links=[]
    if(result.page&&['#coaching','projects.html','library.html','ai-daily-digest.html','douyin-ai-demand-radar.html'].includes(result.page)){
     const link=document.createElement('a')
     link.href=new URL(result.page,home);link.textContent=t('打开相关页面 ↗','Open related page ↗')
     link.onclick=()=>dialog.close()
+    links.push([result.page,link.textContent])
     reply.append(link)
    }
+   remember(text,result.answer,links)
   }catch(err){
    if(pending!==controller)return
    const stopped=controller.signal.aborted&&controller.signal.reason!=='timeout'
@@ -199,6 +264,11 @@ export function mountChat(t,portrait,onClose){
    retry.textContent=t('重新发送','Retry')
    retry.onclick=()=>{user.remove();ask(text)}
    reply.append(retry)
+   if(!stopped){
+    const topic=topics.find(([q])=>q===text)
+    const [path,label]=topic?topic.slice(2):['projects.html',t('直接浏览项目库','Browse projects')]
+    appendLinks(reply,[[path,label+' ↗']])
+   }
   }finally{
    clearTimeout(timer)
    if(pending===controller){
@@ -213,10 +283,21 @@ export function mountChat(t,portrait,onClose){
   e.stopPropagation()
   if(e.key==='Enter'&&!e.isComposing&&!e.shiftKey){e.preventDefault();ask(input.value.trim())}
  }
- reset.onclick=start
+ reset.onclick=()=>{confirmBox.hidden=false;$('.cancel').focus({preventScroll:true})}
+ $('.cancel').onclick=()=>{confirmBox.hidden=true;reset.focus({preventScroll:true})}
+ $('.erase').onclick=()=>{
+  try{localStorage.removeItem(storageKey)}catch{
+   $('.note').textContent=t('无法删除保存的记录，请检查浏览器设置。','Could not clear history. Check browser settings.')
+   try{if(localStorage.getItem(storageKey))return}catch{}
+  }
+  start();reset.focus({preventScroll:true})
+ }
+ dialog.oncancel=e=>{
+  if(!confirmBox.hidden){e.preventDefault();$('.cancel').click()}
+ }
  $('.close').onclick=()=>dialog.close()
  dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
- dialog.onclose=onClose
+ dialog.onclose=()=>{confirmBox.hidden=true;onClose()}
  const viewport=window.visualViewport
  function fit(){
   const available=viewport?.height||innerHeight
@@ -226,9 +307,11 @@ export function mountChat(t,portrait,onClose){
   dialog.style.setProperty('--chat-y',((viewport?.offsetTop||0)+available-h-margin)+'px')
  }
  for(const event of ['resize','scroll'])viewport?.addEventListener(event,()=>{if(dialog.open)fit()})
- start()
+ notice(true)
+ restore()
  return ()=>{
   fit();dialog.showModal();update()
+  log.scrollTop=log.scrollHeight
   if(matchMedia('(pointer:fine)').matches)input.focus({preventScroll:true})
  }
 }
