@@ -103,3 +103,6 @@ footer{font:700 15px var(--type);padding-top:23px;margin-top:14px;border-top:1px
 }
 @media(max-width:515px){.mast a:nth-child(3){display:none}}
 @media(max-width:365px){.mast a:nth-child(4){display:none}nav a i{display:none}}
+#local{font:700 14px/1.3 var(--type);color:#234e82;text-decoration:underline;text-underline-offset:4px;min-height:42px}
+#refs a span{display:block;font:400 15px/1.65 system-ui;color:#414e60;margin-top:6px}
+@media(max-width:420px){#trial .row:has(#local){gap:4px;flex-wrap:wrap}#local{font-size:13px}#chars{font-size:12px}}

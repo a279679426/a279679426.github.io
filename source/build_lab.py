@@ -47,13 +47,14 @@ for i in [0,1]:
   lang=t('zh-CN','en')
   opt=t('en/','../')+file
   sampletitle=t('试试这个例子','Try this example')
+  local=('<button id="local" type="button">'+t('只查本站，不发送给 AI','Search locally without AI')+'</button>') if mode in ('find','library') else ''
   page=f"""<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} · {head} | Blake {icon}</title><meta name="description" content="{desc}">
 <link rel="canonical" href="{canon}"><link rel="alternate" hreflang="zh-CN" href="{base+file}"><link rel="alternate" hreflang="en" href="{base+'en/'+file}">
 <meta property="og:title" content="{head} · Blake"><meta property="og:description" content="{desc}"><meta property="og:image" content="{base}assets/studio.webp">
-<link rel="icon" href="{a}blake.svg"><link rel="stylesheet" href="{a}lab.css?v=lab18">
-<script defer src="{a}agnes.js?v=lab18"></script><script defer src="{a}lab.js?v=lab18"></script><script defer src="{a}room.js?v=lab18"></script></head>
+<link rel="icon" href="{a}blake.svg"><link rel="stylesheet" href="{a}lab.css?v=lab19">
+<script defer src="{a}agnes.js?v=lab18"></script><script defer src="{a}lab.js?v=lab19"></script><script defer src="{a}room.js?v=lab18"></script></head>
 <body class="atelier" data-tool="{mode}">
 <header class="mast"><a class="brand" href="index.html"><img src="{a}blake.svg" width="34" alt="">Blake</a>
 <a href="lab.html">{icon}</a><a href="projects.html">{t('项目','Projects')}</a><a href="index.html#coaching">{t('AI 私教','Coaching')}</a><a class="switch" href="{opt}">{t('EN','中文')}</a></header>
@@ -67,7 +68,7 @@ for i in [0,1]:
 <section id="person" hidden><b></b> <button type="button" id="change">{t('换位路人','Next guest')}</button></section>
 <div id="turns"></div>
 <textarea id="idea" rows="6" maxlength="600" placeholder="{sample}" aria-describedby="privacy"></textarea>
-<div class="row"><button type="button" id="clear">{t('清空','Clear')}</button><small id="chars">0 / 600</small></div>
+<div class="row"><button type="button" id="clear">{t('清空','Clear')}</button>{local}<small id="chars">0 / 600</small></div>
 <button id="go" class="primary" type="submit">{action} <span>↗</span></button>
 <p id="privacy">{t('点击提交后，输入会发送给 Agnes AI。请先去掉隐私和密钥。结果仅在本页保留。','Submit to send this input to Agnes AI. Remove private details and keys. Results stay on this page.')}</p>
 <noscript>{t('启用 JavaScript 后可试用 AI。','Enable JavaScript for live results.')}</noscript>
