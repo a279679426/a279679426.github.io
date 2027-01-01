@@ -327,7 +327,7 @@
   save:'M12 3v12M7 10l5 5 5-5M4 15v5h16v-5'
  }
  const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>'
- let dlg,base,index=0,isBack=false,previous
+ let trail=[],session=0,dlg,base,index=0,isBack=false,previous
  const $=s=>dlg.querySelector(s)
  function paint(){
   const parts=new Intl.DateTimeFormat('en',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts()
@@ -371,12 +371,28 @@
    <section>
     <button type="button" class="pc-turn"></button>
     <button type="button" class="pc-next">${icon('new')}${t('换一句','New note')}</button>
+    <button type="button" class="pc-ai">✦ ${t('AI 寄语','AI note')}</button>
     <a class="pc-save">${icon('save')}${t('保存此面','Save side')}</a>
-   </section>`
+   </section><p class="pc-info" role="status"></p>`
   document.body.append(dlg)
   const turn=()=>{isBack=!isBack;showSide()}
   $('.pc-art').onclick=$('.pc-turn').onclick=turn
   $('.pc-next').onclick=()=>{index=(index+1)%wishes.length;paint()}
+  const info=$('.pc-info'),btn=$('.pc-ai')
+  btn.onclick=async()=>{
+   const id=session
+   btn.disabled=true
+   info.textContent=t('正在写明信片…','Writing your postcard…')
+   try{
+    const data=await studioAI.run('postcard',trail.join(' → '))
+    if(id!==session)return
+    const lines=data.answer.split(/\n+/).map(x=>x.trim()).filter(Boolean)
+    if(lines.length!==4||lines.some(s=>s.length>(en?47:21)))throw Error(t('这段寄语装不下，请再试一次。','That note did not fit. Try again.'))
+    index=4;wishes[index]=lines;isBack=true;paint()
+    info.textContent=t('寄语已印到明信片两面。','Your note is printed on both sides.')
+   }catch(e){if(id===session)info.textContent=e.message}
+   finally{if(id===session)btn.disabled=false}
+  }
   $('.pc-x').onclick=()=>dlg.close()
   dlg.addEventListener('click',e=>{
    if(e.target!==dlg)return
@@ -385,6 +401,7 @@
   })
   dlg.addEventListener('close',()=>{
    if(dlg.open)return
+   session++
    if(previous?.isConnected)previous.focus({preventScroll:true})
    previous=null
    for(const el of dlg.querySelectorAll('img'))el.removeAttribute('src')
@@ -392,9 +409,12 @@
    base=null
   })
  }
- document.addEventListener('blake-postcard',()=>{
+ document.addEventListener('blake-postcard',e=>{
   if(!dlg)create()
   if(dlg.open)return
+  session++;trail=e.detail||[]
+  $('.pc-ai').disabled=false
+  $('.pc-info').textContent=t('点「AI 寄语」仅把集章顺序发送给 Agnes。','AI note sends only your stamp order to Agnes.')
   previous=document.activeElement
   isBack=false
   paint()

@@ -40,6 +40,10 @@ def collect(folder,en):
   else:
    item(href,'note',capture('<span>(.*?)</span>',body),title,capture('<p>(.*?)</p>',body),html.unescape(key) if kind!='notes' else '')
  assert len(out)==131,len(out)
+ for p in sorted(folder.glob('lab*.html')):
+  htmltext=p.read_text()
+  title=capture('<a href="[^"]+" aria-current="page"><i aria-hidden="true"></i>(.*?)</a>',htmltext)
+  item(p.name,'visit',lang('AI 实验室','AI Lab'),title,capture('<meta name="description" content="(.*?)"',htmltext),'Agnes AI 实验室 lab')
  return out
 if __name__=='__main__':
  zh=collect(root,False)

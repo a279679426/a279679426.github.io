@@ -801,7 +801,9 @@ function playProps(now){
  cyan.color.set(v<.41?0x258def:0x00efa8)
  return !done
 }
+const monitor=el('.lab-monitor')
 const sizedTargets=[...toys,refill,robot]
+if(monitor)sizedTargets.push({button:monitor,obj:study,v:new T.Vector3(1.12,2.78,-.31),width:1.68,height:1.08})
 const hitTargets=[...deskPins,...sizedTargets]
 const projected=new T.Vector3(),windowEdge=new T.Vector3()
 for (const [i,{button}] of deskPins.entries()){

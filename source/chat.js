@@ -97,11 +97,25 @@ export function mountChat(t,portrait,onClose){
  const log=$('.log'),input=$('textarea'),send=$('.send'),reset=$('.reset')
  if(!endpoint)input.maxLength=90
  const home=new URL(t('/','/en/'),portrait)
+ const path=location.pathname.split('/').pop()
+ function context(){
+  if(!path||path==='index.html'||path.startsWith('from-')){
+   const current=['coaching','bio','training','honors','contact'].find(id=>{
+    const el=document.getElementById(id)
+    return el&&el.getBoundingClientRect().top<innerHeight*.6&&el.getBoundingClientRect().bottom>innerHeight*.25
+   })
+   return current?'index.html#'+current:'index.html'
+  }
+  return /^[a-z0-9_-]+\.html$/i.test(path)?path:'index.html'
+ }
  const topics=[
   [t('AI 私教怎么合作？','How does coaching work?'),t('带上一件最费时间的事和一份脱敏样例。Blake 会陪你做出第一版，再换一份材料，让你自己跑一遍。私教页有需求模板和咨询微信。','Bring one time-consuming task and a redacted example. Build a first version with Blake, then try it independently. The coaching page has a brief and a WeChat contact.'),'#coaching',t('去看私教服务','Explore coaching')],
   [t('我想自动整理 AI 早报','Can I automate an AI digest?'),t('可以先看 AI Daily Digest。它把 RSS、Hacker News 和 V2EX 的消息整理成中文简报，核对来源后再送进公众号草稿箱。','AI Daily Digest turns RSS, Hacker News and V2EX into a Chinese briefing for review before sending it to WeChat drafts.'),'ai-daily-digest.html',t('查看早报实测','See AI Daily Digest')],
   [t('有哪些开源项目？','Show me the projects'),t('从日常工作入手，可以试试抖音 AI 需求雷达和签前看看。对 Web3 感兴趣，可以看看追光者和 BountyLand。','Explore the Douyin demand radar and contract checker for everyday tasks, or Oracle Capital and BountyLand for Web3.'),'projects.html',t('打开项目库','Browse projects')]
  ]
+ const pageTopic=path?.startsWith('note-')||path?.startsWith('guide-')?t('这篇文章里有什么我能直接试的？','What can I try from this article?'):
+ document.querySelector('main.detail')?t('这个项目怎么运行？哪些功能已经验证过？','How do I run this project? What has been tested?'):''
+ if(pageTopic)topics[1]=[pageTopic,'',path,document.title.slice(0,100)]
  let history=[],pending=null
  let cooldownUntil=0,cooldownTimer
  const retryLabel=t('重新发送','Retry')
@@ -191,7 +205,7 @@ export function mountChat(t,portrait,onClose){
   clearTimeout(cooldownTimer);cooldownUntil=0
   pending?.abort();pending=null;history=[];input.value='';update()
   log.replaceChildren()
-  add(endpoint?t('嗨，我是迷你丁丁。想找个现成的项目，还是聊聊怎么用 AI 解决手头的事？','Hi, I’m Mini Blake. Looking for a project, or want to talk through an AI idea?'):t('嗨，我是迷你丁丁。想从哪里开始逛？也可以输入关键词，比如「街采」或「Web3」。','Hi, I’m Mini Blake. Pick a topic or search this site for “Web3” or “AI coaching”.'))
+  add(endpoint?t('我是迷你丁丁。可以跟我说说你的工作，也可以问我这页的内容。我会帮你找项目和实战笔记。','I’m Mini Blake. Ask about this page or your next idea. I can look up Blake’s projects and field notes.'):t('嗨，我是迷你丁丁。想从哪里开始逛？也可以输入关键词，比如「街采」或「Web3」。','Hi, I’m Mini Blake. Pick a topic or search this site for “Web3” or “AI coaching”.'))
   picks()
  }
  function picks(){
@@ -211,6 +225,10 @@ export function mountChat(t,portrait,onClose){
    }
    box.append(btn)
   }
+  const lab=document.createElement('a')
+  lab.href=new URL('lab.html',home)
+  lab.textContent=t('打开 AI 实验室 ↗','Open the AI Lab ↗')
+  box.append(lab)
   log.append(box)
  }
  function lookup(text,show,unavailable){
@@ -237,7 +255,7 @@ export function mountChat(t,portrait,onClose){
   }
   if(window.blakeCatalog)return search()
   const script=document.createElement('script')
-  script.src=new URL('search-data.js?v=fit11',portrait)
+  script.src=new URL('search-data.js?v=lab18',portrait)
   script.onload=search
   script.onerror=unavailable
   document.head.append(script)
@@ -287,7 +305,7 @@ export function mountChat(t,portrait,onClose){
   update()
   try{
    const res=await fetch(endpoint,{method:'POST',credentials:'omit',redirect:'error',headers:{'Content-Type':'application/json'},
-    signal:controller.signal,body:JSON.stringify({question:text,history:history.slice(-3).map(([q,a])=>[q,a.slice(0,900)]),lang:t('zh','en')})})
+    signal:controller.signal,body:JSON.stringify({question:text,page:context(),history:history.slice(-3).map(([q,a])=>[q,a.slice(0,900)]),lang:t('zh','en')})})
    if(res.status===429){
     const delay=Number(res.headers.get('Retry-After'))
     if(Number.isInteger(delay)&&delay>0)seconds=Math.min(delay,86400)
@@ -299,8 +317,9 @@ export function mountChat(t,portrait,onClose){
    if(pending!==controller)return
    reply.className='msg'
    reply.textContent=result.answer
-   const links=[]
-   if(result.page&&['#coaching','projects.html','library.html','ai-daily-digest.html','douyin-ai-demand-radar.html'].includes(result.page)){
+   const links=Array.isArray(result.refs)?result.refs.filter(validLink).slice(0,3).map(([url,label],i)=>[url,'['+(i+1)+'] '+label.slice(0,175)+' ↗']):[]
+   appendLinks(reply,links)
+   if(!links.length&&result.page&&['#coaching','projects.html','library.html','ai-daily-digest.html','douyin-ai-demand-radar.html'].includes(result.page)){
     const link=document.createElement('a')
     link.href=new URL(result.page,home);link.textContent=t('打开相关页面 ↗','Open related page ↗')
     link.onclick=()=>dialog.close()

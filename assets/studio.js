@@ -38,7 +38,7 @@
   reset.hidden=!found.size
  }
  function save(){try{localStorage.setItem(store,JSON.stringify([...found]))}catch{}refresh()}
- const openCard=()=>{ticket.focus({preventScroll:true});document.dispatchEvent(new CustomEvent('blake-postcard'))}
+ const openCard=()=>{ticket.focus({preventScroll:true});document.dispatchEvent(new CustomEvent('blake-postcard',{detail:[...found].map(id=>props.find(p=>p[0]===id)[1])}))}
  ticket.onclick=()=>{book.showModal();book.scrollTop=0}
  one('.end-hunt').onclick=()=>book.close()
  book.addEventListener('click',e=>{
@@ -71,6 +71,7 @@
  refresh();ticket.hidden=false
  // Hold points of the baked still in the same centre/contain coordinates as its background.
  const stillSpots=[
+  ['lab-monitor',[267,-20,192,108],[159,-26,148,84]],
   ['strum',[-261,76,126,307],[-292,56,105,256]],['film',[215,281,161,254],[124,222,134,212]],
   ['sky-trip',[241,-268,531,313],[126,-236,440,254]],['flower-pot',[464,257,142,217],[326,198,118,181]],
   ['espresso',[-112,13,78,78],[-168,2,66,66]],['greet',[10,0,187,187],[-54,-10,148,148]],
