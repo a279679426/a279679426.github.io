@@ -86,7 +86,7 @@ for i in [0,1]:
 <link rel="canonical" href="{canon}"><link rel="alternate" hreflang="zh-CN" href="{base+file}"><link rel="alternate" hreflang="en" href="{base+'en/'+file}">
 <meta property="og:title" content="{head} · Blake"><meta property="og:description" content="{desc}"><meta property="og:image" content="{base}assets/studio.webp">
 <link rel="icon" href="{a}blake.svg"><link rel="stylesheet" href="{a}lab.css?v=studio20">
-<script defer src="{a}agnes.js?v=studio20"></script><script defer src="{a}lab.js?v=studio20"></script><script defer src="{a}room.js?v=lab18"></script></head>
+<script defer src="{a}agnes.js?v=studio20"></script><script defer src="{a}lab.js?v=studio21"></script><script defer src="{a}room.js?v=lab18"></script></head>
 <body class="atelier" data-tool="{mode}">
 <header class="mast"><a class="brand" href="index.html"><img src="{a}blake.svg" width="34" alt="">Blake</a>
 <a href="lab.html" class="mast-lab">{icon}</a><a href="projects.html">{t('项目','Projects')}</a><a href="index.html#coaching">{t('AI 私教','Coaching')}</a><a class="switch" href="{opt}">{t('EN','中文')}</a></header>

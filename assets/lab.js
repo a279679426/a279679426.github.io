@@ -125,13 +125,15 @@
  function printed(){
   edit.hidden=false;tray.classList.add('ready');paper.classList.add('printed')
  }
+ // The model may separate a section heading from its body with whitespace alone.
+ const bareTitle=/^(最费时的一步|交给\s*AI|人工确认|试跑样例|验收办法|带给丁丁的需求|路人回答|隐藏需求|提问复盘|下一步追问和一个验证实验|三秒开场白|三个可拍镜头|具体需求|当前流程|试点流程|权限边界|异常回退|验收样例|目标|材料占位符|操作规则|输出格式|测试样例|技术依赖|最大风险|可复用项目|Guest reply|Hidden need|Interview review|Follow-up and test|Most time-consuming step|Human review|Test case|Acceptance criteria)(?:\s+|$)(.*)$/iu
  function fillAnswer(text){
   answer.replaceChildren()
   for(const line of text.split(/\n+/)){
    if(!line.trim())continue
    const p=document.createElement('p')
-   const m=line.match(/^([一二三四五六七八九十、0-9A-Za-z .\u3400-\u9fff]{1,23}[：:]|\*\*[^*]{1,34}\*\*)\s*(.*)$/u)
-   if(m&&!line.startsWith('http')){
+   const m=line.match(bareTitle)||line.match(/^(\*\*[^*]{1,38}\*\*|【[^】]{1,32}】|[一二三四五六七八九十、0-9A-Za-z .\u3400-\u9fff]{1,30}[：:](?!\/\/))\s*(.*)$/u)
+   if(m){
     const label=document.createElement('strong')
     label.textContent=m[1].replaceAll('**','')+' '
     p.append(label,m[2])
