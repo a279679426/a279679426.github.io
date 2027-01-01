@@ -28,7 +28,7 @@
   ticket.classList.toggle('won',won)
   ticket.querySelector('span').textContent=won?t('收明信片','Postcard'):t('工作室彩蛋','Studio hunt')
   ticket.querySelector('b').textContent=won?'✓':found.size+' / 4'
-  one('.stamp-copy').textContent=won?t('四枚都收齐了。小机器人在黄浦江边等你。','All four stamps! The robot is waiting by the river.'):t('点工作室里的四件东西，收一张上海明信片。进度只留在当前浏览器。','Tap four objects in the room to earn a Shanghai postcard. Progress stays in this browser.')
+  one('.stamp-copy').textContent=won?t('四枚都收齐了。小机器人在黄浦江边等你。','All four stamps! The robot is waiting by the river.'):t('选一枚章，跟着提示点工作室里的物件。集齐四枚可领上海明信片。','Choose a stamp, then tap the highlighted object. Collect all four for a Shanghai postcard.')
   book.querySelectorAll('li').forEach((li,i)=>{
    const done=found.has(props[i][0])
    li.classList.toggle('inked',done)
@@ -46,16 +46,47 @@
   if(e.target===book&&(e.clientX<r.x||e.clientX>r.right||e.clientY<r.y||e.clientY>r.bottom))book.close()
  })
  reset.onclick=()=>{found.clear();save();progress.textContent='';document.dispatchEvent(new Event('blake-reset'));action.focus()}
- action.onclick=()=>{
+ function locate(id){
   book.close()
-  if(found.size===4){openCard();return}
-  const clue=one('.'+props.find(([key])=>!found.has(key))[0])
+  const clue=one('.'+id)
   clue.focus({preventScroll:true})
   clue.scrollIntoView({block:'nearest',behavior:prefersStill()?'instant':'smooth'})
   clue.classList.add('clue')
   clearTimeout(clue.timer);clue.timer=setTimeout(()=>clue.classList.remove('clue'),2350)
  }
- function stamp([key,name]){
+ action.onclick=()=>{
+  if(found.size===4){book.close();openCard();return}
+  locate(props.find(([key])=>!found.has(key))[0])
+ }
+ book.querySelectorAll('li').forEach((li,i)=>{
+  const btn=document.createElement('button')
+  btn.type='button';btn.className='pick-clue'
+  btn.append(...li.childNodes)
+  const label=document.createElement('span')
+  label.className='point';label.textContent=t('定位物件','Show in room')
+  btn.append(label)
+  li.append(btn)
+  btn.onclick=()=>locate(props[i][0])
+ })
+ function collect(node,art){
+  if(!hero.animate)return
+  const area=hero.getBoundingClientRect(),from=node.getBoundingClientRect(),to=ticket.getBoundingClientRect()
+  const sx=from.x+from.width/2-area.x,sy=from.y+from.height/2-area.y
+  const dx=to.x+to.width/2-area.x-sx,dy=to.y+to.height/2-area.y-sy
+  const token=document.createElement('span')
+  token.className='stamp-flight'
+  token.setAttribute('aria-hidden','true')
+  token.style.cssText='left:'+(sx-22)+'px;top:'+(sy-22)+'px'
+  token.innerHTML='<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5">'+art+'</svg>'
+  hero.append(token)
+  const frames=Array.from({length:23},(_,i)=>{
+   const u=i/22
+   return {transform:'translate('+dx*u+'px,'+(dy*u-Math.sin(Math.PI*u)*Math.min(130,area.height*.14))+'px) rotate('+(-28+u*55)+'deg) scale('+(.42+Math.sin(u*Math.PI)*.75)+')',opacity:Math.min(1,u*8,(1-u)*8)}
+  })
+  const flight=token.animate(frames,{duration:760,easing:'cubic-bezier(.28,.2,.45,.95)'})
+  flight.onfinish=flight.oncancel=()=>token.remove()
+ }
+ function stamp([key,name,,art]){
   const visited=found.has(key)
   found.add(key);save()
   const node=one('.'+key)
@@ -63,7 +94,8 @@
   if(visited&&stage.classList.contains('ready'))return
   progress.textContent=found.size===4?t('集齐了！点金色票根收明信片','You did it! Tap the golden ticket.'):name+' ✓  '+found.size+' / 4'
   if(!prefersStill()){
-   ticket.animate?.([{transform:'rotate(0)'},{transform:'translateY(-5px) rotate(-3deg)'},{transform:'rotate(2deg)'},{transform:'rotate(0)'}],{duration:460})
+   if(!visited)collect(node,art)
+   ticket.animate?.([{transform:'rotate(0)'},{transform:'translateY(-5px) rotate(-3deg)'},{transform:'rotate(2deg)'},{transform:'rotate(0)'}],{duration:460,delay:visited?0:540})
   }
   clearTimeout(timer);timer=setTimeout(()=>progress.textContent='',found.size===4?3600:1500)
  }

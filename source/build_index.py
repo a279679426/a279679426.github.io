@@ -24,6 +24,7 @@ def collect(folder,en):
  ('honors','比赛与技术认证','Competitions and certifications','证书 荣誉 竞赛 比赛 awards certificates')]:
   item('index.html#'+path,'visit',lang('服务','Services') if path in ['coaching','contact','training'] else lang('关于我','About'),lang(zh,eng),'',keys)
  for path,summary,body in re.findall(r'<details name="ai-case" id="(case-[a-z]+)"[^>]*><summary>(.*?)</summary>(.*?)</details>',home,re.S):
+  body=re.sub(r'<a class="case-try"[^>]*>.*?</a>', '', body)
   item('index.html#'+path,'visit',lang('AI 私教','AI coaching'),clean(summary),capture('<p>(.*?)</p>',body),clean(body))
  assert len(out)==13
  for f in ['projects','library','growth','creator-ip','business','development','fde','web3','guides']:
@@ -42,7 +43,7 @@ def collect(folder,en):
  assert len(out)==131,len(out)
  for p in sorted(folder.glob('lab*.html')):
   htmltext=p.read_text()
-  title=capture('<a href="[^"]+" aria-current="page"><i aria-hidden="true"></i>(.*?)</a>',htmltext)
+  title=capture('<a href="[^"]+" aria-current="page">(.*?)</a>',htmltext)
   item(p.name,'visit',lang('AI 实验室','AI Lab'),title,capture('<meta name="description" content="(.*?)"',htmltext),'Agnes AI 实验室 lab')
  return out
 if __name__=='__main__':

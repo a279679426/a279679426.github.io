@@ -1,7 +1,6 @@
 """Render both languages and crawlable example outputs from the same tool definitions."""
 from pathlib import Path
 from html import escape
-import json
 site=Path(__file__).resolve().parents[1]
 tools={}
 def tool(name,zh,en): tools[name]=(zh,en)
@@ -34,6 +33,27 @@ tool('build',
  ('Build scope','What belongs in version one?','Tell me the user, input and goal. Check complexity, dependencies and the first acceptance test.','I want a job tool that compares a résumé with a job listing and picks the three most relevant experiences.','Scope version one','Test the evidence first','Match three fictional examples to the requirements. Leave one skill out and check if the tool invents evidence. Defer export and layout.'))
 def url(k):return 'lab.html' if k=='diagnose' else 'lab-'+k+'.html'
 base='https://a279679426.github.io/'
+glyphs={
+ 'diagnose':'M3 13h5l3-9 3 16 3-9 1 2h3',
+ 'find':'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6M7 10h6M10 7v6',
+ 'library':'M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14',
+ 'creator':'M3 10h18v10H3zm0 0-.9-4 17.4-4 .9 4ZM6 5l4 3m2-4 4 3m-5 6 4 2-4 2Z',
+ 'interview':'M8 11V6a4 4 0 1 1 8 0v5a4 4 0 0 1-8 0ZM5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8',
+ 'prompt':'M4 21 9 20 20 9l-5-5L4 15ZM12 7l5 5M5 2v6M2 5h6m11 10v6m-3-3h6',
+ 'business':'M4 4v16h17M8 15l4-5 3 2 6-8m-5 0h5v5',
+ 'fde':'M9 3h6v6H9zM3 16h6v5H3zm12 0h6v5h-6zM12 9v4m-6 3v-3h12v3',
+ 'build':'M8 7l-5 5 5 5m8-10 5 5-5 5M14 3l-4 18',
+ 'lock':'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 4v3',
+ 'save':'M12 3v12M7 10l5 5 5-5M3 15v5h18v-5',
+ 'next':'M4 12h16m-7-7 7 7-7 7',
+ 'edit':'M4 9h11a6 6 0 0 1 0 12h-5M9 4 4 9l5 5',
+ 'star':'M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z',
+ 'tick':'M5 12l4 4L19 6',
+}
+def svg(what):
+ return f'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{glyphs[what]}"/></svg>'
+groups=[('日常工作','At work',['diagnose','find','library']),('内容创作','Create',['creator','interview','prompt']),('产品与生意','Build & sell',['business','fde','build'])]
+
 for i in [0,1]:
  def t(a,b):return b if i else a
  root=site/'en' if i else site
@@ -42,44 +62,69 @@ for i in [0,1]:
   title,head,desc,sample,action,example,output=map(escape,pair[i])
   file=url(mode)
   canon=base+t('','en/')+file
-  rows=''.join(f'<a href="{url(k)}"'+(' aria-current="page"' if k==mode else '')+f'><i aria-hidden="true"></i>{v[i][0]}</a>' for k,v in tools.items())
+  rows=''
+  for zh,eng,items in groups:
+   rows+='<section><h2>'+t(zh,eng)+'</h2>'
+   for k in items:
+    flag=' aria-current="page"' if k==mode else ''
+    rows+=f'<a href="{url(k)}"{flag}>{svg(k)}<span>{tools[k][i][0]}</span></a>'
+   rows+='</section>'
   icon=t('AI 实验室','AI Lab')
   lang=t('zh-CN','en')
   opt=t('en/','../')+file
-  sampletitle=t('试试这个例子','Try this example')
-  local=('<button id="local" type="button">'+t('只查本站，不发送给 AI','Search locally without AI')+'</button>') if mode in ('find','library') else ''
+  label={'diagnose':('说说你的工作','Your workflow'),'find':('想找什么工具？','Your project idea'),'business':('技能和资源','Your strengths'),'creator':('评论或灵感','Comments or ideas'),'prompt':('原始指令','Original prompt'),'build':('产品想法','Your idea'),'interview':('你的提问','Your question'),'fde':('团队流程','Team workflow'),'library':('你遇到的问题','Your question')}[mode][i]
+  privacy=t('点生成按钮才发送给 Agnes，请先脱敏。','Only the AI action sends text to Agnes. Remove private details.')
+  draft=t('切换工具时，草稿暂存在本标签页。清空即可删除。','Drafts stay in this tab when switching tools. Clear to remove.')
+  if mode=='interview':
+   privacy=t('提交会把本轮采访发给 Agnes。请勿填写隐私。','Your interview goes to Agnes when you ask. Avoid private details.')
+   draft=''
+
+  local=('<button id="local" type="button">'+t('仅站内检索','Search locally')+'</button>') if mode in ('find','library') else ''
   page=f"""<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} · {head} | Blake {icon}</title><meta name="description" content="{desc}">
 <link rel="canonical" href="{canon}"><link rel="alternate" hreflang="zh-CN" href="{base+file}"><link rel="alternate" hreflang="en" href="{base+'en/'+file}">
 <meta property="og:title" content="{head} · Blake"><meta property="og:description" content="{desc}"><meta property="og:image" content="{base}assets/studio.webp">
-<link rel="icon" href="{a}blake.svg"><link rel="stylesheet" href="{a}lab.css?v=lab19">
-<script defer src="{a}agnes.js?v=lab18"></script><script defer src="{a}lab.js?v=lab19"></script><script defer src="{a}room.js?v=lab18"></script></head>
+<link rel="icon" href="{a}blake.svg"><link rel="stylesheet" href="{a}lab.css?v=studio20">
+<script defer src="{a}agnes.js?v=studio20"></script><script defer src="{a}lab.js?v=studio20"></script><script defer src="{a}room.js?v=lab18"></script></head>
 <body class="atelier" data-tool="{mode}">
 <header class="mast"><a class="brand" href="index.html"><img src="{a}blake.svg" width="34" alt="">Blake</a>
-<a href="lab.html">{icon}</a><a href="projects.html">{t('项目','Projects')}</a><a href="index.html#coaching">{t('AI 私教','Coaching')}</a><a class="switch" href="{opt}">{t('EN','中文')}</a></header>
+<a href="lab.html" class="mast-lab">{icon}</a><a href="projects.html">{t('项目','Projects')}</a><a href="index.html#coaching">{t('AI 私教','Coaching')}</a><a class="switch" href="{opt}">{t('EN','中文')}</a></header>
 <main>
-<div class="toolmenu"><button type="button" aria-expanded="false" aria-controls="tools">{title}<span>{t('切换工具','All tools')} ⌄</span></button><nav id="tools" aria-label="{icon}">{rows}</nav></div>
+<div class="toolmenu"><button type="button" aria-expanded="false" aria-controls="tools">{svg(mode)}{title}<span>{t('切换工具','All tools')} ⌄</span></button><nav id="tools" aria-label="{icon}">{rows}</nav></div>
 <article>
-<header class="pad-head"><h1>{head}</h1><p>{desc}</p></header>
+<header class="pad-head"><h1>{head}<svg viewBox="0 0 56 54" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="6"><path d="M9 23 15 5M21 32 43 13M30 43 50 40"/></svg></h1><p>{desc}</p></header>
 <div class="benchtop">
 <form id="trial">
-<div class="row"><label for="idea">{t('你的问题','Your question') if mode!='interview' else t('你的采访','Your interview')}</label><button type="button" id="sample">{t('填入示例','Use example')} ↙</button></div>
-<section id="person" hidden><b></b> <button type="button" id="change">{t('换位路人','Next guest')}</button></section>
+<div class="row"><label for="idea">{label}</label><button type="button" id="sample">{svg('star')}<span>{t('填入示例','Use example')}</span></button></div>
+<section id="person" hidden><i aria-hidden="true">{svg("interview")}</i><b></b> <button type="button" id="change">{t('换位路人','Next guest')}</button><div class="film-steps" aria-hidden="true"><i></i><i></i><i></i></div></section>
 <div id="turns"></div>
-<textarea id="idea" rows="6" maxlength="600" placeholder="{sample}" aria-describedby="privacy"></textarea>
-<div class="row"><button type="button" id="clear">{t('清空','Clear')}</button>{local}<small id="chars">0 / 600</small></div>
-<button id="go" class="primary" type="submit">{action} <span>↗</span></button>
-<p id="privacy">{t('点击提交后，输入会发送给 Agnes AI。请先去掉隐私和密钥。结果仅在本页保留。','Submit to send this input to Agnes AI. Remove private details and keys. Results stay on this page.')}</p>
+<textarea id="idea" autocomplete="off" rows="5" maxlength="600" placeholder="{sample}" aria-describedby="privacy"></textarea>
+<div class="row options"><button type="button" id="clear">{t('清空','Clear')}</button>{local}<small id="chars">0 / 600</small></div>
+<div role="status" id="hint"></div>
+<button id="go" class="primary" type="submit">{action} {svg('next')}</button>
+<p id="privacy">{svg('lock')}<span>{privacy} {draft}</span></p>
 <noscript>{t('启用 JavaScript 后可试用 AI。','Enable JavaScript for live results.')}</noscript>
 </form>
-<div class="tray"><section id="paper" tabindex="-1" aria-label="{t('输出','Output')}">
-<div class="receipt"><b id="kind">{t('示例输出','Sample output')}</b><span>Blake / {title}</span></div>
-<div id="example"><img alt="" src="{a}press.svg" width="216" height="132"><h2>{example}</h2><p>{output}</p></div>
-<div id="status" role="status"></div><div id="answer" hidden></div><div id="refs"></div>
-<div id="actions" hidden><button type="button" id="copy">{t('复制结果','Copy result')}</button><button type="button" id="wx">{t('带着方案找丁丁','Talk to Blake')} ↗</button></div>
-<textarea readonly id="manual" aria-label="{t('手动复制','Copy manually')}" hidden></textarea></section></div></div>
-<details class="example"><summary>{sampletitle}</summary><p>{sample}</p><h3>{example}</h3><p>{output}</p></details>
+<div class="tray">
+<div class="machine">
+<div class="deck"><i class="screw"></i><i class="grill"></i>
+<button id="bot" type="button" aria-label="{t('逗逗小票机','Play with the printer')}"><i class="bezel"><i class="face"><i></i><i></i><i></i></i></i></button>
+<i class="lights"><i></i><i></i><i></i></i>
+<button type="button" id="dial" aria-label="{t('切换打印机颜色','Switch printer color')}" title="{t('换个颜色','Change color')}"><i></i></button>
+<i class="screw"></i></div>
+<i class="slot"></i>
+</div>
+<section id="paper" tabindex="-1" aria-label="{t('输出','Output')}">
+<div class="receipt">{svg(mode)}<b id="kind">{t('示例输出','Sample result')}</b><span>{title}</span></div>
+<div id="example"><h2>{example}</h2><p>{output}</p></div>
+<div id="status" role="status"></div>
+<div class="waiting" hidden><i></i><i></i><i></i><button type="button" id="stop">{t('停止等待','Stop waiting')}</button></div>
+<div id="answer" hidden></div><div id="refs"></div>
+<div id="actions" hidden><button type="button" id="copy">{t('复制结果','Copy result')}</button><button type="button" id="save">{svg('save')}{t('下载','Save')}</button><button type="button" id="wx">{t('找丁丁聊聊','Talk to Blake')} ↗</button></div>
+<textarea readonly id="manual" aria-label="{t('手动复制','Copy manually')}" hidden></textarea>
+<div class="receipt-end"><i aria-hidden="true"></i><span>Blake’s Lab</span><button type="button" id="edit" hidden>{svg('edit')}{t('回到输入','Edit input')}</button></div>
+</section></div></div>
 <footer><a href="index.html#top">← {t('回上海工作室','Back to the studio')}</a><a href="library.html">{t('读经验','Read notes')} ↗</a></footer></article>
 </main>
 <dialog id="qr" aria-labelledby="contact-title"><button autofocus aria-label="{t('关闭','Close')}">×</button><h2 id="contact-title">{t('微信联系丁丁','Blake on WeChat')}</h2><img src="{a}wechat-blake.png" alt="{t('微信二维码','WeChat QR code')}"><p>{t('扫码或保存二维码，备注「AI 私教」。请自己检查并粘贴想讨论的部分，网站不会自动发送。','Scan or save this QR code. Mention AI coaching and paste only what you want to discuss. Nothing is sent automatically.')}</p></dialog>

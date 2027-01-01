@@ -1,0 +1,25 @@
+.entry-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;margin-top:16px}
+.entry-actions .robot-pick,.entry-actions .shuffle-note{margin:0;font-size:15px}
+.entry-actions .robot-pick svg{width:41px;height:41px}
+.entry-actions .ask-lab,.handoff{background:#213e72;color:white;display:inline-flex;gap:8px;align-items:center;padding:10px 16px;border-radius:26px;font:700 15px/1.3 Outfit,"PingFang SC",system-ui;min-height:44px;text-decoration:none;box-shadow:0 3px #10294e}
+.entry-actions .ask-lab svg,.handoff svg{stroke:#ffd483}
+.entry-actions .ask-lab:hover,.handoff:hover{background:#31528b;color:white;text-decoration:none}
+#empty .handoff,#nothing .handoff{margin:12px;color:white}
+.handoff[hidden]{display:none}
+@media(max-width:500px){
+ .entry-actions{margin-top:12px;gap:6px 12px}
+ .entry-actions .ask-lab,.entry-actions .robot-pick,.entry-actions .shuffle-note{font-size:14px}
+ .entry-actions .ask-lab{padding-inline:13px}
+ .entry-actions .robot-pick{gap:3px}
+}
+@media(prefers-reduced-motion:no-preference){
+ @view-transition{navigation:auto}
+ .ask-lab svg,.ask-lab,.row b,.entry h3,.row>img{transition:transform .23s ease,color .2s}
+ .ask-lab:hover svg{transform:rotate(35deg) scale(1.13)}
+ .ask-lab:active{transform:translateY(2px)}
+ .features a:hover img{transform:translateY(-4px) rotate(-2deg)}
+ .entry:is(:focus-visible,:hover) h3,.row:is(:focus-visible,:hover) b{transform:translateX(4px)}
+ .row:is(:hover,:focus-visible)>img{transform:perspective(600px) rotateY(-6deg)}
+ #empty:not([hidden]),#nothing:not([hidden]){animation:open-result .2s ease-out}
+ @keyframes open-result{from{opacity:.5;translate:0 6px}}
+}

@@ -26,9 +26,9 @@
 #aside-ai h2{font-size:24px;margin:0 28px 18px 0}
 #aside-ai .shut{position:absolute;right:10px;top:14px;width:44px;height:44px;font-size:26px}
 #aside-ai textarea{width:100%;resize:vertical;border-radius:12px;font-family:inherit;font-size:16px;line-height:1.6;padding:10px;border:1px solid #d3c4aa;color:inherit}
-#aside-ai form button{border-radius:24px;padding:10px 18px;background:#ffab54;font:750 16px var(--type);min-height:44px}
+#aside-ai form button{width:auto;height:auto;border-radius:24px;padding:10px 18px;background:#ffab54;font:750 16px var(--type);min-height:44px}
 #aside-ai p,#blake-postcard .pc-info{font:13px/1.6 system-ui;color:#595141;margin-top:10px}
-#aside-ai [role=status]:not(:empty){line-height:1.65;margin-top:18px;border-top:1px dashed #b1a891;padding-top:14px;white-space:pre-wrap}
+#aside-ai [role=status]:not(:empty){display:block;line-height:1.65;margin-top:18px;border-top:1px dashed #b1a891;padding-top:14px;white-space:pre-wrap}
 #aside-ai [role=status] a{display:block;text-decoration:underline}
 #blake-postcard section{flex-wrap:wrap}
 #blake-postcard .pc-ai{background:#ffcf80}
@@ -44,3 +44,69 @@
  #blake-postcard section a{margin:0}
  #blake-postcard section button,#blake-postcard section a{font-size:14px;padding:8px 4px}
 }
+/* Studio guide and the first discovery of each object. */
+#stamps .pick-clue{height:auto;font:inherit;display:flex;align-items:center;flex-direction:column;width:100%;border-radius:15px;padding:5px 1px 8px;gap:4px}
+#stamps .pick-clue:is(:hover,:focus-visible){background:#f5ecdb;color:#93410a}
+#stamps .pick-clue svg{margin:0 auto 4px}
+#stamps .pick-clue small{margin-top:0}
+#stamps .pick-clue .point{font-size:13px;color:#254e87;display:block;margin-top:3px;text-decoration:underline;text-underline-offset:3px}
+#stamps ol{gap:12px 8px;margin:14px 0;padding:10px 0}
+.stamp-flight{position:absolute;display:grid;place-items:center;z-index:7;pointer-events:none;color:#143265;background:#ffce76;border:3px double #173461;border-radius:50%;width:44px;height:44px;box-shadow:0 3px 0 #ad6a13,0 5px 16px #452e2c29}
+.stamp-flight svg{width:32px;height:32px}
+.stops .lab-monitor span{transition:opacity .15s ease}
+.stops [data-preview]:is(:hover,:focus-visible){z-index:3}
+.stops [data-preview]:before{font:750 14px/1.35 var(--type);content:attr(data-preview);white-space:nowrap;pointer-events:none;position:absolute;bottom:92%;background:#fff9eb;padding:8px 13px;border-radius:15px;color:#19325b;box-shadow:0 3px 0 #d0b892,0 10px 20px #142d5a29;opacity:0}
+@media(hover:hover) and (pointer:fine){
+ .stops [data-preview]:hover:before{opacity:1}
+}
+.stops [data-preview]:focus-visible:before{opacity:1}
+.stops .flower-pot:before{right:0}
+.stops .strum:before{left:0}
+.stops .sky-trip:before{bottom:50%}
+.stops .lab-monitor:not(:hover):not(:focus-visible):after{content:'';width:16px;height:18px;background:#a6f9ff;clip-path:polygon(50% 0,62% 39%,100% 50%,62% 61%,50% 100%,38% 61%,0 50%,38% 39%);position:absolute;opacity:.95}
+#coaching .case-try{display:inline-flex;align-items:center;font:750 15px/1.45 var(--type);padding:10px 16px;background:#ffe1ae;color:#6e370b;border-radius:24px;margin:5px 0 0 12px}
+#coaching .case-try:hover{background:#ffc064}
+#aside-ai .mini-answer{width:auto;height:auto;border:1px solid #bcaa90;border-radius:20px;padding:8px 14px;font:700 14px var(--type);margin-top:10px}
+#aside-ai textarea:focus{outline:2px solid #4269a5}
+#aside-ai .toy-hint{color:#7e4109}
+#aside-ai .toy-head{display:flex;justify-content:flex-start;align-items:center;gap:12px;margin-bottom:15px}
+#aside-ai .toy-head h2{margin:0 36px 0 0;line-height:1.3}
+#aside-ai .toy-head svg{border-radius:14px;padding:6px;flex:none;width:50px;height:50px;background:#ffda91}
+#aside-ai .shut{border-radius:30px;background:#f1e5d3}
+#aside-ai .shut:hover{color:#944309}
+@media(max-width:760px){
+ .hero .stamp-message{right:50%;transform:translateX(50%);bottom:76px;z-index:6;pointer-events:none;white-space:nowrap}
+ .hero:has(.invitation:not([hidden])) .stamp-message{clip-path:inset(100%);width:1px;height:1px}
+ .hero .invitation{bottom:10.7%;z-index:9;max-width:calc(100% - 62px);left:47%;font-size:14px}
+ .hero .invitation button{white-space:normal}
+ body:has(.invitation:not([hidden])) .blake-buddy:not(.is-dragged){opacity:0;visibility:hidden}
+ #coaching .case-try{display:flex;width:fit-content;margin:11px 0 0}
+}
+@media(prefers-reduced-motion:no-preference){
+ @view-transition{navigation:auto}
+ body:not(.paused) .stops [data-preview]:before{transition:opacity .16s .1s}
+ body:not(.paused) .lab-monitor:after{animation:screen-glint 2.4s .8s 2 ease-in-out}
+ body:not(.paused) #stamps[open] .pick-clue svg{animation:tap-in .35s ease-out both}
+ body:not(.paused) #stamps[open] li:nth-child(2) svg{animation-delay:.06s}
+ body:not(.paused) #stamps[open] li:nth-child(3) svg{animation-delay:.12s}
+ body:not(.paused) #stamps[open] li:nth-child(4) svg{animation-delay:.18s}
+ body:not(.paused) #aside-ai[open],body:not(.paused) #stamps[open]{animation:invite .2s ease-out}
+ body:not(.paused) #aside-ai [role=status]:not(:empty){display:block;animation:invite .25s ease-out}
+ body:not(.paused) .case-try{transition:background .2s,transform .2s}
+ body:not(.paused) .case-try:hover{transform:translateY(-2px)}
+ body:not(.paused) #coaching details[open] .task-icon{animation:tap-in .38s ease-out}
+ body:not(.paused) .certificate .scan-frame,body:not(.paused) .photos .pic img{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+ body:not(.paused) .certificate:is(:focus-visible,:hover) .scan-frame{transform:perspective(800px) translateY(-5px) rotateX(4deg)}
+ body:not(.paused) .photos .pic:is(:hover,:focus-visible) img{transform:scale(1.045)}
+ @keyframes screen-glint{0%,100%{scale:1;rotate:0deg}30%{scale:.4}60%{scale:1.3;rotate:90deg}}
+ @keyframes tap-in{0%{scale:.78;rotate:-9deg}70%{scale:1.09;rotate:3deg}100%{scale:1;rotate:0deg}}
+}
+body.paused .invitation{animation:none}
+
+.hero:has(.invitation:not([hidden])) .stops [data-preview]:before,
+.hero:has(.coffee-note:not([hidden])) .stops .espresso:before{opacity:0}
+#stamps .pick-clue svg{flex-shrink:0}
+#aside-ai [role=status]{overflow-wrap:anywhere}
+#aside-ai textarea{display:block;margin-bottom:12px}
+#aside-ai form button:disabled{opacity:.7}
+#aside-ai .mini-answer{min-height:42px}
