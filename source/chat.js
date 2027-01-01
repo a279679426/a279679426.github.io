@@ -34,6 +34,7 @@ svg{width:21px;height:21px;stroke:currentColor;stroke-linecap:round;stroke-linej
 .matches{border-top:1px solid #eadfcc;margin-top:6px;padding-top:8px;color:#233e6a}
 .matches small{color:#675e51}
 .error button,a{display:block;width:fit-content;text-decoration:underline;text-underline-offset:3px;font-weight:650;padding:5px 0}
+.error button:disabled{color:#635c54;text-decoration:none;font-variant-numeric:tabular-nums}
 .footer{padding:10px 14px 12px}
 .confirm{background:#fff3d7;color:#50361c;display:flex;align-items:center;gap:6px;padding:6px 12px;font-size:14px;border-bottom:1px solid #decaab}
 .confirm span{flex:1}
@@ -102,6 +103,23 @@ export function mountChat(t,portrait,onClose){
   [t('有哪些开源项目？','Show me the projects'),t('从日常工作入手，可以试试抖音 AI 需求雷达和签前看看。对 Web3 感兴趣，可以看看追光者和 BountyLand。','Explore the Douyin demand radar and contract checker for everyday tasks, or Oracle Capital and BountyLand for Web3.'),'projects.html',t('打开项目库','Browse projects')]
  ]
  let history=[],pending=null
+ let cooldownUntil=0,cooldownTimer
+ const retryLabel=t('重新发送','Retry')
+ function tickCooldown(){
+  clearTimeout(cooldownTimer)
+  const left=Math.ceil((cooldownUntil-Date.now())/1000)
+  const btn=$('.error button')
+  if(!btn||left<=0){
+   cooldownUntil=0
+   if(btn){btn.textContent=retryLabel;btn.disabled=false}
+   update()
+   return
+  }
+  const wait=left<60?t(left+' 秒',left+'s'):left<3600?t(Math.ceil(left/60)+' 分钟',Math.ceil(left/60)+' min'):t(Math.ceil(left/3600)+' 小时',Math.ceil(left/3600)+' h')
+  btn.disabled=true
+  btn.textContent=t(wait+'后可重试','Retry in '+wait)
+  cooldownTimer=setTimeout(tickCooldown,left>120?15000:1000)
+ }
  const storageKey='blake.mini.v1.'+(endpoint?'chat':'guide')+'.'+t('zh','en')
  const confirmBox=$('.confirm')
  function notice(saved){
@@ -162,7 +180,7 @@ export function mountChat(t,portrait,onClose){
   return row
  }
  function update(){
-  send.disabled=!pending&&!input.value.trim()
+  send.disabled=!pending&&(!input.value.trim()||Date.now()<cooldownUntil)
   send.innerHTML=pending?icon('M6 6h12v12H6z'):up
   send.setAttribute('aria-label',pending?t('停止','Stop'):t('发送','Send'))
   input.style.height='auto'
@@ -170,6 +188,7 @@ export function mountChat(t,portrait,onClose){
  }
  function start(){
   confirmBox.hidden=true
+  clearTimeout(cooldownTimer);cooldownUntil=0
   pending?.abort();pending=null;history=[];input.value='';update()
   log.replaceChildren()
   add(endpoint?t('嗨，我是迷你丁丁。想找个现成的项目，还是聊聊怎么用 AI 解决手头的事？','Hi, I’m Mini Blake. Looking for a project, or want to talk through an AI idea?'):t('嗨，我是迷你丁丁。想从哪里开始逛？也可以输入关键词，比如「街采」或「Web3」。','Hi, I’m Mini Blake. Pick a topic or search this site for “Web3” or “AI coaching”.'))
@@ -255,10 +274,11 @@ export function mountChat(t,portrait,onClose){
   lookup(text,render,()=>render([]))
  }
  async function ask(text){
-  if(!text||pending)return
+  if(!text||pending||Date.now()<cooldownUntil)return
   if(!endpoint)return guide(text)
   $('.picks')?.remove();$('.error')?.remove()
   if(input.value.trim()===text)input.value=''
+  let seconds=0,reason=''
   const controller=pending=new AbortController()
   const timer=setTimeout(()=>controller.abort('timeout'),28000)
   const user=add(text,'me')
@@ -268,6 +288,11 @@ export function mountChat(t,portrait,onClose){
   try{
    const res=await fetch(endpoint,{method:'POST',credentials:'omit',redirect:'error',headers:{'Content-Type':'application/json'},
     signal:controller.signal,body:JSON.stringify({question:text,history:history.slice(-3).map(([q,a])=>[q,a.slice(0,900)]),lang:t('zh','en')})})
+   if(res.status===429){
+    const delay=Number(res.headers.get('Retry-After'))
+    if(Number.isInteger(delay)&&delay>0)seconds=Math.min(delay,86400)
+    reason=res.headers.get('X-Chat-Limit')
+   }
    if(!res.ok)throw new Error(String(res.status))
    const result=await res.json()
    if(typeof result.answer!=='string'||!result.answer.trim())throw new Error()
@@ -287,11 +312,15 @@ export function mountChat(t,portrait,onClose){
    if(pending!==controller)return
    const stopped=controller.signal.aborted&&controller.signal.reason!=='timeout'
    reply.className='msg error'
-   reply.textContent=stopped?t('已停止回复。','Reply stopped.'):err.message==='429'?t('AI 暂时限流，请稍后再试。','Message limit reached. Try again later.'):t('暂时没连上 Agnes，稍后再试。','Couldn’t reach Agnes. Try again shortly.')
+   const limited=reason==='daily'?t('AI 已达每日上限，北京时间 8 点重置。','Daily AI limit reached. Resets at 00:00 UTC.'):
+    reason==='minute'?t('这分钟的问题有点多，稍后再试。','Too many questions this minute. Try again soon.'):
+    t('AI 暂时限流，请稍后再试。','Message limit reached. Try again later.')
+   reply.textContent=stopped?t('已停止回复。','Reply stopped.'):err.message==='429'?limited:t('暂时没连上 Agnes，稍后再试。','Couldn’t reach Agnes. Try again shortly.')
    const retry=document.createElement('button')
-   retry.textContent=t('重新发送','Retry')
+   retry.textContent=retryLabel
    retry.onclick=()=>{user.remove();ask(text)}
    reply.append(retry)
+   if(seconds){cooldownUntil=Date.now()+seconds*1000;tickCooldown()}
    if(!stopped)suggest(reply,text)
   }finally{
    clearTimeout(timer)
@@ -335,6 +364,7 @@ export function mountChat(t,portrait,onClose){
  restore()
  return ()=>{
   fit();dialog.showModal();update()
+  if(cooldownUntil)tickCooldown()
   log.scrollTop=log.scrollHeight
   if(matchMedia('(pointer:fine)').matches)input.focus({preventScroll:true})
  }
