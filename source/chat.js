@@ -31,6 +31,8 @@ svg{width:21px;height:21px;stroke:currentColor;stroke-linecap:round;stroke-linej
 .pick::after{content:"↗";color:#a35d0c}
 .pick:hover{border-color:#ca7512;background:#ffe5ae}
 .error{font-size:14px;color:#8a3519}
+.matches{border-top:1px solid #eadfcc;margin-top:6px;padding-top:8px;color:#233e6a}
+.matches small{color:#675e51}
 .error button,a{display:block;width:fit-content;text-decoration:underline;text-underline-offset:3px;font-weight:650;padding:5px 0}
 .footer{padding:10px 14px 12px}
 .confirm{background:#fff3d7;color:#50361c;display:flex;align-items:center;gap:6px;padding:6px 12px;font-size:14px;border-bottom:1px solid #decaab}
@@ -192,39 +194,65 @@ export function mountChat(t,portrait,onClose){
   }
   log.append(box)
  }
+ function lookup(text,show,unavailable){
+  function search(){
+   const terms=new Set(text.toLowerCase().match(/[a-z0-9+#]+|[\u3400-\u9fff]{2,}/gu)||[])
+   for(const word of [...terms]){
+    if(!/^[\u3400-\u9fff]{3,}$/u.test(word))continue
+    for(let i=0;i<word.length-1;i++)terms.add(word.slice(i,i+2))
+   }
+   const first=/早报|简报|daily digest|rss/i.test(text)?'ai-daily-digest.html':
+    /私教|合作|coaching|contact|咨询/i.test(text)?'index.html#coaching':
+    /抖音|需求雷达|douyin/i.test(text)?'douyin-ai-demand-radar.html':null
+   const results=(window.blakeCatalog||[]).map(([path,kind,zh,en,keys])=>{
+    const title=t(zh,en)[1]
+    const all=[...zh,...en,keys].join(' ').toLowerCase()
+    let score=first===path?1000:0
+    for(const q of terms){
+     if(!all.includes(q))continue
+     score+=(q==='ai'||q==='项目'||q==='the'||q==='how'?1:Math.min(12,q.length)*3)*(title.toLowerCase().includes(q)?3:1)
+    }
+    return {path,title,score}
+   }).filter(row=>row.score>0).sort((a,b)=>b.score-a.score).slice(0,3)
+   show(results)
+  }
+  if(window.blakeCatalog)return search()
+  const script=document.createElement('script')
+  script.src=new URL('search-data.js?v=fit11',portrait)
+  script.onload=search
+  script.onerror=unavailable
+  document.head.append(script)
+ }
  function guide(text){
   input.value='';update()
   $('.picks')?.remove()
   add(text,'me')
   const line=add(t('正在查找…','Searching…'))
   log.scrollTop=log.scrollHeight
-  function show(){
+  lookup(text,results=>{
    if(!line.isConnected)return
-   const terms=text.toLowerCase().match(/[a-z0-9+#]+|[\u3400-\u9fff]+/gu)||[]
-   const results=(window.blakeCatalog||[]).map(([path,kind,zh,en,keys])=>{
-    const [section,title]=t(zh,en)
-    const all=[...zh,...en,keys].join(' ').toLowerCase()
-    const score=terms.reduce((n,q)=>n+(title.toLowerCase().includes(q)?9:all.includes(q)?3:0),0)
-    return {path,title,score}
-   }).filter(row=>row.score>0).sort((a,b)=>b.score-a.score).slice(0,3)
    line.textContent=results.length?t('可以先看这几页。','Here are some places to start.'):t('没找到匹配的页面。试试短一点的关键词，或直接浏览项目库。','No matches. Try fewer words or browse all projects.')
    if(!results.length)results.push({path:'projects.html',title:t('项目库','All projects')})
    remember(text,line.textContent,results.map(r=>[r.path,r.title+' ↗']))
-   for(const result of results){
-    const link=document.createElement('a')
-    link.textContent=result.title+' ↗'
-    link.href=new URL(result.path,home)
-    link.onclick=()=>dialog.close()
-    line.append(link)
-   }
+   appendLinks(line,results.map(r=>[r.path,r.title+' ↗']))
    log.scrollTop=line.offsetTop-log.offsetTop-10
+  },()=>{line.textContent=t('目录加载失败，请稍后重试。','Could not load the catalog. Please retry.')})
+ }
+ function suggest(reply,text){
+  const box=document.createElement('div')
+  box.className='matches'
+  const heading=document.createElement('small')
+  heading.textContent=t('站内匹配','From this site')
+  box.append(heading);reply.append(box)
+  function render(results){
+   if(!reply.isConnected)return
+   const topic=topics.find(([q])=>q===text)
+   const links=topic?[topic.slice(2)]:results.slice(0,2).map(r=>[r.path,r.title])
+   if(!links.length)links.push(['projects.html',t('浏览项目库','Browse projects')])
+   appendLinks(box,links.map(([path,label])=>[path,label+' ↗']))
+   log.scrollTop=reply.offsetTop-log.offsetTop-8
   }
-  if(window.blakeCatalog)return show()
-  const script=document.createElement('script')
-  script.src=new URL('search-data.js?v=fit11',portrait)
-  script.onload=show
-  script.onerror=()=>{line.textContent=t('目录加载失败，请稍后重试。','Could not load the catalog. Please retry.')}
-  document.head.append(script)
+  lookup(text,render,()=>render([]))
  }
  async function ask(text){
   if(!text||pending)return
@@ -259,16 +287,12 @@ export function mountChat(t,portrait,onClose){
    if(pending!==controller)return
    const stopped=controller.signal.aborted&&controller.signal.reason!=='timeout'
    reply.className='msg error'
-   reply.textContent=stopped?t('已停止回复。','Reply stopped.'):err.message==='429'?t('已到提问上限，请稍后再试。','Message limit reached. Try again later.'):t('暂时没连上 Agnes，稍后再试。','Couldn’t reach Agnes. Try again shortly.')
+   reply.textContent=stopped?t('已停止回复。','Reply stopped.'):err.message==='429'?t('AI 暂时限流，请稍后再试。','Message limit reached. Try again later.'):t('暂时没连上 Agnes，稍后再试。','Couldn’t reach Agnes. Try again shortly.')
    const retry=document.createElement('button')
    retry.textContent=t('重新发送','Retry')
    retry.onclick=()=>{user.remove();ask(text)}
    reply.append(retry)
-   if(!stopped){
-    const topic=topics.find(([q])=>q===text)
-    const [path,label]=topic?topic.slice(2):['projects.html',t('直接浏览项目库','Browse projects')]
-    appendLinks(reply,[[path,label+' ↗']])
-   }
+   if(!stopped)suggest(reply,text)
   }finally{
    clearTimeout(timer)
    if(pending===controller){
