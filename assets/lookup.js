@@ -4,7 +4,7 @@
  const launch=document.querySelector('.search-toggle')
  if(!launch)return
  const home=!!document.getElementById('nav')
- const asset=new URL('search-data.js?v=lab18',document.currentScript.src).href
+ const asset=new URL('search-data.js?v=53',document.currentScript.src).href
  const href=path=>home&&path.startsWith('index.html#')?path.slice(path.indexOf('#')):path
  function revealCase(){
   const item=document.getElementById(location.hash.slice(1))

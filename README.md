@@ -1,6 +1,6 @@
 # 郑丁铭 · Blake Zheng
 
-[个人网站](https://a279679426.github.io/) · [一对一 AI 私教](https://a279679426.github.io/#coaching) · [健身私教](https://a279679426.github.io/#training) · [微信咨询](https://a279679426.github.io/#contact) · [English](https://a279679426.github.io/en/) · [51 个项目](https://a279679426.github.io/projects.html) · [经验](https://a279679426.github.io/library.html) · [项目实测](https://a279679426.github.io/guides.html)
+[个人网站](https://a279679426.github.io/) · [一对一 AI 私教](https://a279679426.github.io/#coaching) · [健身私教](https://a279679426.github.io/#training) · [微信咨询](https://a279679426.github.io/#contact) · [English](https://a279679426.github.io/en/) · [53 个项目](https://a279679426.github.io/projects.html) · [经验](https://a279679426.github.io/library.html) · [项目实测](https://a279679426.github.io/guides.html)
 
 我是郑丁铭，朋友们叫我 Blake 或丁丁。我在上海创业，做一名真实落地的 AI 私教，陪你把工作中的具体需求做成能独立使用的工具。
 
@@ -69,7 +69,11 @@ The WebGL scene is an original Three.js model of Blake’s workspace. Three.js, 
 
 The editable studio is in `source/room.js`. Both figures use the mesh generator in `source/sculpt.js`. The small figure and its interactions are in `source/figurine.js` and `source/buddy-ui.js`. To rebuild the browser bundle, run `npm install` and `npm run build` inside `source/`. The published pages work without installing Node.
 
-## Web3 黑客松合作 / Web3 hackathon collaborations
+## 互动示例 / Interactive demos
 
-- [追光者 · Oracle Capital](https://a279679426.github.io/oracle-capital.html) · [Team repository](https://github.com/zhangbobo123/oracle-capital)
-- [BountyLand](https://a279679426.github.io/bountyland.html) · Agentic Bounty Hunter · [Team repository](https://github.com/ixxxMrAnderson/bountyland)
+[AI 博主全景普查](https://a279679426.github.io/ai-creator-census.html#demo) · [Speaker Focus Mix](https://a279679426.github.io/en/speaker-focus-mix.html#demo)
+
+## Web3 黑客松 / Web3 hackathons
+
+- [追光者 · Oracle Capital](https://a279679426.github.io/oracle-capital.html) · [Project repository](https://github.com/zhangbobo123/oracle-capital)
+- [BountyLand](https://a279679426.github.io/bountyland.html) · Agentic Bounty Hunter · [Project repository](https://github.com/ixxxMrAnderson/bountyland)

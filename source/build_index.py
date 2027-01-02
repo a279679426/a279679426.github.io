@@ -20,7 +20,7 @@ def collect(folder,en):
  ('about','全息人物扫描','Hologram scanner','3D 旋转 全息 模型 scanner hologram rotate'),
  ('bio','认识 Blake · 郑丁铭','About Blake Zheng','自我介绍 技术 栈 丁丁 个人经历 上海 Dingming Shanghai'),
  ('training','健身私教与训练方法','Strength training and coaching','胸 背 肩 两练 健身 训练 体态纠正两练理论 圆肩 驼背 翼状肩胛 gym training fitness posture back shoulders'),
- ('team-projects','Web3 黑客松团队项目','Web3 hackathon projects','web3 hackathon 团队'),
+ ('team-projects','Web3 黑客松','Web3 hackathon projects','web3 hackathon 黑客松'),
  ('honors','比赛与技术认证','Competitions and certifications','证书 荣誉 竞赛 比赛 awards certificates')]:
   item('index.html#'+path,'visit',lang('服务','Services') if path in ['coaching','contact','training'] else lang('关于我','About'),lang(zh,eng),'',keys)
  for path,summary,body in re.findall(r'<details name="ai-case" id="(case-[a-z]+)"[^>]*><summary>(.*?)</summary>(.*?)</details>',home,re.S):
@@ -33,14 +33,14 @@ def collect(folder,en):
   item(f+'.html','visit',lang('目录','Directory'),title,capture('<meta name="description" content="(.*?)"',p),f)
  for href,key,body in re.findall(r'<a class="row" href="([^"]*)" data-g="\d+" data-search="([^"]*)"[^>]*>(.*?)</a>',(folder/'projects.html').read_text(),re.S):
   item(href,'project',capture(r'class="meta">(.*?)</span>',body),capture('<b>(.*?)</b>',body),capture('<small>(.*?)</small>',body),html.unescape(key))
- assert len(out)==73,len(out)
+ assert len(out)==75,len(out)
  for kind,key,href,body in re.findall(r'<a class="entry" data-type="(\w+)" data-key="([^"]*)" href="([^"]*)">(.*?)</a>',(folder/'library.html').read_text(),re.S):
   title=capture('<h3>(.*?)</h3>',body)
   if href in out:
    out[href][4]+=' '+title+' '+html.unescape(key)
   else:
    item(href,'note',capture('<span>(.*?)</span>',body),title,capture('<p>(.*?)</p>',body),html.unescape(key) if kind!='notes' else '')
- assert len(out)==131,len(out)
+ assert len(out)==133,len(out)
  for p in sorted(folder.glob('lab*.html')):
   htmltext=p.read_text()
   title=capture('<a href="[^"]+" aria-current="page">(.*?)</a>',htmltext)

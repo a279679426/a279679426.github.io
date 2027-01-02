@@ -1,7 +1,7 @@
 ;(()=>{
  const {t,run,event}=studioAI
  const $=s=>document.querySelector(s), mode=document.body.dataset.tool
- const catalogURL=new URL('search-data.js?v=lab18',document.currentScript.src)
+ const catalogURL=new URL('search-data.js?v=53',document.currentScript.src)
  const menu=$('.toolmenu button')
  function expand(v){menu.setAttribute('aria-expanded',v)}
  menu.onclick=()=>expand(menu.getAttribute('aria-expanded')!=='true')
