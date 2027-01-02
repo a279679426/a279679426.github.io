@@ -1,7 +1,7 @@
 ;(()=>{
  const {t,run,event}=studioAI
  const $=s=>document.querySelector(s), mode=document.body.dataset.tool
- const catalogURL=new URL('search-data.js?v=54',document.currentScript.src)
+ const catalogURL=new URL('search-data.js?v=voice1',document.currentScript.src)
  const menu=$('.toolmenu button')
  function expand(v){menu.setAttribute('aria-expanded',v)}
  menu.onclick=()=>expand(menu.getAttribute('aria-expanded')!=='true')
@@ -81,8 +81,8 @@
    return {url,info:t(zh,en),score}
   }).filter(x=>x.score>=2).sort((a,b)=>b.score-a.score)
   const hits=rank.filter(x=>x.score>=rank[0].score*.48).slice(0,3)
-  kind.textContent=t('本站检索 · 未调用模型生成','Local matches · No AI output')
-  status.textContent=message+(hits.length?'':t('没有匹配内容，试试更短的关键词。','No match. Try a shorter keyword.'))
+  kind.textContent=t('站内搜索结果','Local matches · No AI output')
+  status.textContent=message+(hits.length?'':t('没搜到。少打几个字试试？','Nothing came up. Try a word or two.'))
   $('#example').hidden=true
   for(const {url,info} of hits){
    const a=document.createElement('a'),desc=document.createElement('span')
@@ -100,7 +100,7 @@
  }
  if(!interview)try{
   const draft=sessionStorage.getItem(storageKey)
-  if(draft&&draft.length<=600){input.value=draft;hint.textContent=t('已恢复此标签页的草稿。','Draft restored from this tab.')}
+  if(draft&&draft.length<=600){input.value=draft;hint.textContent=t('上回没写完的，还在这儿。','Here’s the draft you left in this tab.')}
  }catch{}
  if(local&&location.hash==='#from-search')try{
   const key='blake.trial.fromSearch'
@@ -109,7 +109,7 @@
   if(mode===target&&typeof value==='string'&&Date.now()-time<60000){
    if(input.value&&input.value!==value)backup=input.value
    input.value=value.slice(0,600)
-   hint.textContent=t('已带入搜索词，还没有发送给 AI。','Search copied here. Nothing sent to AI.')
+   hint.textContent=t('搜过的词放这儿了。你点发送，AI 才会收到。','Search copied here. Nothing sent to AI.')
   }
   history.replaceState(history.state,'',location.pathname+location.search)
  }catch{}

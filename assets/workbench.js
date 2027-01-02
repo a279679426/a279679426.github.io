@@ -9,7 +9,7 @@
    name:t('开会','Meetings'),
    prompt:t('请从以下两版会议记录里分别提取任务、截止时间、负责人和对应原话，做成对照表。没写明的填“待确认”，不要猜。\n\n第一版：周五前交初稿。\n第二版：周五前交初稿，小林来写。','Compare these two meeting notes in a table. List task, deadline, owner and the exact words for each version. Mark anything missing “unconfirmed”. Don’t guess.\n\nTake 1 — Draft due Friday.\nTake 2 — Draft due Friday. Lin will write it.'),
    comments:[
-    [t('这 AI 真快，我咖啡还没泡好。','That was faster than making my coffee!'),t('这是夸速度。可以追问，省下来的时间又花在哪儿了？','That’s praise. Ask what still takes time after the meeting.')],
+    [t('咖啡还没泡好呢，AI 就写完啦！','That was faster than making my coffee!'),t('快是挺快。要是我，会接着问他，写完还得自己改多久？','That’s praise. Ask what still takes time after the meeting.')],
     [t('AI 写了三页纪要，散会还得挨个问谁来干。','Three pages of AI notes. I still have to ask who’s doing what.')],
     [t('求推荐一款好用的 AI！','Which AI app should I try?'),t('他想找工具。先问他，上次用 AI 做什么时卡住了？','They’re looking for a tool. Ask which task tripped them up last time.')]
    ],
@@ -67,7 +67,7 @@
    t('你的分镜单','Your shot list')
   ][step]
   const subtitle=[
-   t('找一句说清了试过什么、卡在哪的原话。','Pick the one that tells you what they tried and where it failed.'),
+   t('要是你拿着话筒，哪句话让你想再追问一句？','Pick the one that tells you what they tried and where it failed.'),
    t('圈出「','The sticking point was “')+'<mark>'+scene.clue+'</mark>'+t('」。哪句开场能接住这个问题？','”. Choose a line you can demonstrate.'),
    '<mark>'+topic+'</mark>'
   ][step]

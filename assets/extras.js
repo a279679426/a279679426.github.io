@@ -5,12 +5,12 @@
  const table=$('#workbench .wb-table')
  if(table&&video)table.append(video)
  const props={
-  film:['interview',t('来一场上海街采','Interview a passerby'),'lab-interview.html'],
-  strum:['guitar',t('写一句原创歌词','Write a lyric'),t('说一件今天的小事…','Tell me a small story…')],
+  film:['interview',t('话筒给你，来采访我','Interview a passerby'),'lab-interview.html'],
+  strum:['guitar',t('写一句原创歌词','Write a lyric'),t('今天有啥事让你想哼两句？','Tell me a small story…')],
   'sky-trip':['plane',t('寄给半年后的自己','A letter to future you'),t('半年后的你，想记住今天的什么？','What do you want to remember in six months?')],
   'flower-pot':['plant',t('听听盆栽怎么说','Advice from a plant'),t('今天有什么烦恼？','What’s on your mind?')],
   'bot-play':['robot',t('接招，机器人！','Robot challenge'),t('想挑战哪个话题？','Pick a topic…')],
-  espresso:['coffee',t('按心情选一篇','Find a note for my mood'),t('今天心情怎么样？','How do you feel today?')]
+  espresso:['coffee',t('让我猜你今天想看啥','Find a note for my mood'),t('今天心情怎么样？','How do you feel today?')]
  }
  const toyIcons={
   guitar:'m23 14 9-9 3 3-9 9m-2-3c-6-4-7 1-9 3-10-2-12 9-6 14s15 2 13-5c6-3 7-6 4-10ZM12 25l4 4m-1-8 3 3',
@@ -51,7 +51,7 @@
   badge.querySelector('svg')?.remove()
   heading.insertAdjacentHTML('beforebegin','<svg aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"><path d="'+toyIcons[mode]+'"/></svg>')
   input.placeholder=prompt;input.setAttribute('aria-label',prompt)
-  dialog.querySelector('p').textContent=t('仅点击后发给 Agnes。请勿输入隐私。','Sent to Agnes on submit. No private details.')
+  dialog.querySelector('p').textContent=t('点了才发给 Agnes，隐私记得删掉。','I’ll send this to Agnes when you click. Leave private details out.')
   send.textContent=t('交给 Agnes ↗','Ask Agnes ↗')
   send.disabled=false
   input.disabled=false

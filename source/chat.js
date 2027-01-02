@@ -109,9 +109,9 @@ export function mountChat(t,portrait,onClose){
   return /^[a-z0-9_-]+\.html$/i.test(path)?path:'index.html'
  }
  const topics=[
-  [t('AI 私教怎么合作？','How does coaching work?'),t('带上一件最费时间的事和一份脱敏样例。Blake 会陪你做出第一版，再换一份材料，让你自己跑一遍。私教页有需求模板和咨询微信。','Bring one time-consuming task and a redacted example. Build a first version with Blake, then try it independently. The coaching page has a brief and a WeChat contact.'),'#coaching',t('去看私教服务','Explore coaching')],
+  [t('AI 私教怎么合作？','How does coaching work?'),t('昨天哪件事最耽误你？把隐私遮好，拿个例子跟丁丁一起试。第二遍你来操作，卡了就问他。私教页能找到微信，也有现成的提问模板。','Bring one time-consuming task and a redacted example. Build a first version with Blake, then try it independently. The coaching page has a brief and a WeChat contact.'),'#coaching',t('去看私教服务','Explore coaching')],
   [t('我想自动整理 AI 早报','Can I automate an AI digest?'),t('可以先看 AI Daily Digest。它把 RSS、Hacker News 和 V2EX 的消息整理成中文简报，核对来源后再送进公众号草稿箱。','AI Daily Digest turns RSS, Hacker News and V2EX into a Chinese briefing for review before sending it to WeChat drafts.'),'ai-daily-digest.html',t('查看早报实测','See AI Daily Digest')],
-  [t('有哪些开源项目？','Show me the projects'),t('从日常工作入手，可以试试抖音 AI 需求雷达和签前看看。对 Web3 感兴趣，可以看看追光者和 BountyLand。','Explore the Douyin demand radar and contract checker for everyday tasks, or Oracle Capital and BountyLand for Web3.'),'projects.html',t('打开项目库','Browse projects')]
+  [t('有哪些开源项目？','Show me the projects'),t('我会先逛抖音 AI 需求雷达，看看评论里大家都在愁啥。要签合同就试试「签前看看」。想玩 Web3？翻翻追光者和 BountyLand。','Explore the Douyin demand radar and contract checker for everyday tasks, or Oracle Capital and BountyLand for Web3.'),'projects.html',t('打开项目库','Browse projects')]
  ]
  const pageTopic=path?.startsWith('note-')||path?.startsWith('guide-')?t('这篇文章里有什么我能直接试的？','What can I try from this article?'):
  document.querySelector('main.detail')?t('这个项目怎么运行？哪些功能已经验证过？','How do I run this project? What has been tested?'):''
@@ -205,7 +205,7 @@ export function mountChat(t,portrait,onClose){
   clearTimeout(cooldownTimer);cooldownUntil=0
   pending?.abort();pending=null;history=[];input.value='';update()
   log.replaceChildren()
-  add(endpoint?t('我是迷你丁丁。可以跟我说说你的工作，也可以问我这页的内容。我会帮你找项目和实战笔记。','I’m Mini Blake. Ask about this page or your next idea. I can look up Blake’s projects and field notes.'):t('嗨，我是迷你丁丁。想从哪里开始逛？也可以输入关键词，比如「街采」或「Web3」。','Hi, I’m Mini Blake. Pick a topic or search this site for “Web3” or “AI coaching”.'))
+  add(endpoint?t('嗨，我是迷你丁丁。刚才看到哪儿了？你也可以直接说手头在忙啥，我帮你翻翻丁丁写过的笔记和做过的工具。','I’m Mini Blake. Ask about this page or your next idea. I can look up Blake’s projects and field notes.'):t('嗨，我是迷你丁丁。想从哪里开始逛？也可以输入关键词，比如「街采」或「Web3」。','Hi, I’m Mini Blake. Pick a topic or search this site for “Web3” or “AI coaching”.'))
   picks()
  }
  function picks(){

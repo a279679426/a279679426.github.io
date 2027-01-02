@@ -3,15 +3,15 @@
  const en=document.documentElement.lang==='en'
  const t=(zh,english)=>en?english:zh
  const wishes=en?[
-  ['A little less busy. A little more curious.', 'Thanks for playing along.','Let a script take the boring shift.','You’ve got a city to explore.'],
-  ['Some bugs turn into fireflies.', 'That little robot had a bug.','It kept giving everyone hearts.','I decided to keep it.'],
+  ['I think we’ve earned a walk.', 'Thanks for playing along.','Let a script take the boring shift.','You’ve got a city to explore.'],
+  ['I kept this particular bug.', 'That little robot had a bug.','It kept giving everyone hearts.','I decided to keep it.'],
   ['You got me to put the guitar down.', 'I’m glad you came by.','Next time you visit Shanghai,','let’s trade ideas over coffee.'],
-  ['Today counts as an adventure.', 'Four tiny discoveries!','If you’re still curious, I’ve left','a whole bookshelf to explore.']
+  ['How did you find the fourth one?', 'Four tiny discoveries!','If you’re still curious, I’ve left','a whole bookshelf to explore.']
  ]:[
-  ['把重复的事交给代码，把好奇心留给自己。','谢谢你来我的工作室玩！','今天就让脚本替你值班，','我们去江边吹吹风。'],
+  ['这会儿，咱俩都该出去透透气了。','谢谢你来我的工作室玩！','今天就让脚本替你值班，','我们去江边吹吹风。'],
   ['有些小毛病，改着改着就成了彩蛋。','小机器人有个小毛病，','见谁都要比心。','我想了想，决定不修了。'],
-  ['代码写累了，就去街上找找灵感。','平时我拿着话筒，','问路人想用 AI 做什么。','今天，换你来问我吧。'],
-  ['你发现了四个彩蛋，我发现你很有趣。','吉他、相机、窗景、盆栽，','你竟然一个都没漏。','下次我要藏得更好一点！']
+  ['我今天又想拎着相机出门了。','平时我拿着话筒，','问路人想用 AI 做什么。','今天，换你来问我吧。'],
+  ['说真的，第四个你怎么找到的？','吉他、相机、窗景、盆栽，','你竟然一个都没漏。','下次我要藏得更好一点！']
  ]
  const paper='#fff4d9',ink='#152e56',sun='#ffd474'
  const width=1200,height=800
@@ -296,7 +296,7 @@
   }
   c.restore()
   fill(paper,18,18,1164,764)
-  text(t('给好奇的你','To a curious soul'),78,148,'800 62px Outfit, sans-serif',ink,'left',600)
+  text(t('嘿，被你找到啦','Hey, you found it!'),78,148,'800 62px Outfit, sans-serif',ink,'left',600)
   path('#ecaa56','M79 182Q243 170 454 180',6)
   for(let i=0;i<3;i++){
    fill('#dcb888',81,320+i*102,603,2)
