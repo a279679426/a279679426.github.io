@@ -8,8 +8,8 @@ tool('diagnose',
  ('需求诊断','哪件事，你每天都得重做？','描述你最费时间的一步，拿到一份可以自己验证的 AI 试跑方案。','我每周翻几十条项目群消息，手动复制到 Excel 写周报，最怕漏掉临时改的截止日。','拆解这件事','试着只处理一条变更','把“初稿周三交，改成周五”放进表格。保留原话、旧日期和新日期。没提负责人就留空，交给同事确认。换一批消息，逐条核对有没有漏改。'),
  ('Task check','What do you do on repeat?','Describe a slow step. Get a small AI workflow and a way to check it.','I copy project updates into Excel for our weekly report. I often miss deadline changes.','Plan a trial','Start with one change','For “move the draft from Wed to Fri”, keep the quote, previous date and new date. Leave the owner blank. Have a teammate check a second batch.'))
 tool('find',
- ('项目推荐','你想用 AI 做什么？','从 53 个项目里找工具，看看能跑到哪一步，哪里还需要自己动手。','我想每天早上把 AI 热点整理成公众号草稿，发布之前自己检查。','帮我找项目','先跑一份离线早报','打开每日 AI 简报，用 preview.py 看两条虚构新闻的排版。确认格式后再换真实新闻源，单独测试公众号草稿。'),
- ('Project finder','What would you like to build?','Search 53 projects for a starting point and see what has actually been tested.','I want to turn AI news into a WeChat draft every morning and review it before publishing.','Find projects','Preview a digest offline','Run preview.py in AI Daily Digest. Check the layout with two fictional stories before connecting live feeds or testing WeChat drafts.'))
+ ('项目推荐','你想用 AI 做什么？','从 52 个项目里找工具，看看能跑到哪一步，哪里还需要自己动手。','我想每天早上把 AI 热点整理成公众号草稿，发布之前自己检查。','帮我找项目','先跑一份离线早报','打开每日 AI 简报，用 preview.py 看两条虚构新闻的排版。确认格式后再换真实新闻源，单独测试公众号草稿。'),
+ ('Project finder','What would you like to build?','Search 52 projects for a starting point and see what has actually been tested.','I want to turn AI news into a WeChat draft every morning and review it before publishing.','Find projects','Preview a digest offline','Run preview.py in AI Daily Digest. Check the layout with two fictional stories before connecting live feeds or testing WeChat drafts.'))
 tool('business',
  ('AI 商业模式','谁愿意为你的技能付费？','说说职业、擅长的事、时间和资源。从 14 类商业模式和 16 个案例里找三个方向，先用一周验证。','我做电商运营三年，会写商品文案，不会编程，不想出镜。每天两小时，认识几位小店主。','设计验证计划','先找一位熟悉的店主','请他挑一个总被问尺码的商品。用三条真实问题改一版详情页，观察同类咨询有没有减少，再问他是否愿意为下一款付费。'),
  ('Business ideas','Who might pay for your skills?','Share your strengths, time and constraints. Compare three ideas across 14 models and 16 cases, then plan a one-week test.','I write product listings, know a few shop owners and have two hours a day. No coding or filming.','Plan a test','Start with one shop','Pick a product that gets the same sizing questions. Rewrite its listing using three examples. Check repeat questions and ask about a paid second listing.'))
@@ -86,7 +86,7 @@ for i in [0,1]:
 <link rel="canonical" href="{canon}"><link rel="alternate" hreflang="zh-CN" href="{base+file}"><link rel="alternate" hreflang="en" href="{base+'en/'+file}">
 <meta property="og:title" content="{head} · Blake"><meta property="og:description" content="{desc}"><meta property="og:image" content="{base}assets/studio.webp">
 <link rel="icon" href="{a}blake.svg"><link rel="stylesheet" href="{a}lab.css?v=studio20">
-<script defer src="{a}agnes.js?v=studio20"></script><script defer src="{a}lab.js?v=53"></script><script defer src="{a}room.js?v=lab18"></script></head>
+<script defer src="{a}agnes.js?v=studio20"></script><script defer src="{a}lab.js?v=54"></script><script defer src="{a}room.js?v=lab18"></script></head>
 <body class="atelier" data-tool="{mode}">
 <header class="mast"><a class="brand" href="index.html"><img src="{a}blake.svg" width="34" alt="">Blake</a>
 <a href="lab.html" class="mast-lab">{icon}</a><a href="projects.html">{t('项目','Projects')}</a><a href="index.html#coaching">{t('AI 私教','Coaching')}</a><a class="switch" href="{opt}">{t('EN','中文')}</a></header>

@@ -33,14 +33,14 @@ def collect(folder,en):
   item(f+'.html','visit',lang('目录','Directory'),title,capture('<meta name="description" content="(.*?)"',p),f)
  for href,key,body in re.findall(r'<a class="row" href="([^"]*)" data-g="\d+" data-search="([^"]*)"[^>]*>(.*?)</a>',(folder/'projects.html').read_text(),re.S):
   item(href,'project',capture(r'class="meta">(.*?)</span>',body),capture('<b>(.*?)</b>',body),capture('<small>(.*?)</small>',body),html.unescape(key))
- assert len(out)==75,len(out)
+ assert len(out)==74,len(out)
  for kind,key,href,body in re.findall(r'<a class="entry" data-type="(\w+)" data-key="([^"]*)" href="([^"]*)">(.*?)</a>',(folder/'library.html').read_text(),re.S):
   title=capture('<h3>(.*?)</h3>',body)
   if href in out:
    out[href][4]+=' '+title+' '+html.unescape(key)
   else:
    item(href,'note',capture('<span>(.*?)</span>',body),title,capture('<p>(.*?)</p>',body),html.unescape(key) if kind!='notes' else '')
- assert len(out)==133,len(out)
+ assert len(out)==132,len(out)
  for p in sorted(folder.glob('lab*.html')):
   htmltext=p.read_text()
   title=capture('<a href="[^"]+" aria-current="page">(.*?)</a>',htmltext)

@@ -1,0 +1,57 @@
+/* Keep the image, explanation and control in the same reading column. */
+.detail.showcase {max-width: 980px}
+.detail.showcase h1 {max-width: 25em}
+.showcase .lead {max-width: 46em}
+.showcase .actions {margin:22px 0 30px}
+.showcase p,.showcase pre {max-width: 50em}
+.showcase .scenes {margin:32px 0 22px}
+.showcase .steps {display:flex;align-items:stretch;gap:3px;margin:0 0 14px;border-block:1px solid #cec1ad;padding:6px 0}
+.steps button {flex:1;display:flex;align-items:center;justify-content:center;gap:12px;min-height:54px;border:0;background:none;color:#514638;font:inherit;font-weight:750;border-radius:8px;cursor:pointer}
+.steps button span {font:700 14px ui-monospace,monospace;color:#94460b}
+.steps button:hover {background:#eaddce}
+.steps button[aria-pressed=true]{background:#243961;color:white}
+.steps button[aria-pressed=true] span{color:#ffbd76}
+.showcase .scene[hidden] {display:none}
+.scene figure {margin:0}
+.scene figure a {display:block;background:#fff;overflow:hidden;border-radius:12px;border:1px solid #cfbfaa;cursor:zoom-in}
+.scene img {display:block;width:100%;height:auto;margin:0}
+.scene figcaption {font-size:14px;margin:10px 0 0;color:#695846}
+.showcase .scene h2 {margin:24px 0 0}
+.scene .fallback {display:block;padding:20px;font-weight:650}
+.scene .fallback[hidden] {display:none}
+.showcase .companion {display:flex;flex-wrap:wrap;gap:8px 24px;margin:24px 0}
+.companion a {text-decoration:underline;text-decoration-color:#b0571a;text-underline-offset:5px;font-weight:700}
+.showcase .trial {padding:clamp(16px,3vw,32px);border-radius:14px;background:#172840;color:#fff;margin:32px 0}
+.showcase .trial h2 {margin:0 0 8px;color:#fff}
+.showcase .trial p {font-size:16px;color:#e4eaf2;line-height:1.65}
+.trial label {display:block;font-weight:700;margin:14px 0 8px}
+.trial textarea,.trial select,.trial button {font:inherit;border-radius:7px;padding:12px;border:1px solid transparent;line-height:1.45}
+.trial textarea {display:block;width:100%;background:#f9f6ef;color:#241c14;resize:vertical;min-height:100px}
+.trial label[for=duration]{margin:0}
+.trial .trial-bar {display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:16px 0}
+.trial select {background:white;color:#162942}
+.trial button {background:#ffbd76;color:#281a0e;font-weight:800;cursor:pointer;margin-left:auto}
+.trial button:hover {background:#ffce97}
+.trial button:disabled {opacity:.5;cursor:default}
+.showcase .trial pre {padding:14px 18px;white-space:pre-wrap;overflow-wrap:anywhere;color:#f9fafb;background:#0c1a2e;font:15px/1.55 ui-monospace,monospace;min-height:92px;max-height:240px;overflow:auto;margin:0;max-width:none}
+.trial :focus-visible {outline:3px solid #ffba68;outline-offset:3px}
+.trial #trial-state {margin-bottom:0;color:#ffe2b6}
+@media(max-width:620px) {
+ .steps button {min-width:0;gap:3px;font-size:14px;flex-direction:column;line-height:1.2;padding:6px 2px}
+ .steps button span {font-size:12px}
+ .scene figcaption {font-size:13px}
+ .scene figure {display:block}
+ .scene figure:has(source) img {max-height:min(60vh,430px);object-fit:cover;object-position:top}
+
+ .showcase .trial-bar {gap:10px}
+ .trial button {width:100%}
+ .showcase .actions {gap:12px;margin:18px 0}
+ .showcase .actions a {min-height:44px;display:inline-flex;align-items:center}
+ .showcase .scenes {margin-top:16px}
+}
+
+.steps[hidden],.trial[hidden] {display:none}
+@media(max-width: 760px) {
+  .detail.showcase :is(p,h1,h2,.hint,.companion) {padding-inline-end:10px}
+  .showcase .steps {padding-right:9px}
+}

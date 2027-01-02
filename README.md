@@ -1,6 +1,6 @@
 # 郑丁铭 · Blake Zheng
 
-[个人网站](https://a279679426.github.io/) · [一对一 AI 私教](https://a279679426.github.io/#coaching) · [健身私教](https://a279679426.github.io/#training) · [微信咨询](https://a279679426.github.io/#contact) · [English](https://a279679426.github.io/en/) · [53 个项目](https://a279679426.github.io/projects.html) · [经验](https://a279679426.github.io/library.html) · [项目实测](https://a279679426.github.io/guides.html)
+[个人网站](https://a279679426.github.io/) · [一对一 AI 私教](https://a279679426.github.io/#coaching) · [健身私教](https://a279679426.github.io/#training) · [微信咨询](https://a279679426.github.io/#contact) · [English](https://a279679426.github.io/en/) · [52 个项目](https://a279679426.github.io/projects.html) · [经验](https://a279679426.github.io/library.html) · [项目实测](https://a279679426.github.io/guides.html)
 
 我是郑丁铭，朋友们叫我 Blake 或丁丁。我在上海创业，做一名真实落地的 AI 私教，陪你把工作中的具体需求做成能独立使用的工具。
 

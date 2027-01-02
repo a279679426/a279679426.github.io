@@ -1,7 +1,7 @@
 ;(()=>{
  const {t,run,event}=studioAI
  const $=s=>document.querySelector(s), mode=document.body.dataset.tool
- const catalogURL=new URL('search-data.js?v=53',document.currentScript.src)
+ const catalogURL=new URL('search-data.js?v=54',document.currentScript.src)
  const menu=$('.toolmenu button')
  function expand(v){menu.setAttribute('aria-expanded',v)}
  menu.onclick=()=>expand(menu.getAttribute('aria-expanded')!=='true')
@@ -75,6 +75,9 @@
    let score=words.reduce((n,w)=>n+(head.includes(w)?7:tags.includes(w)?2:0),0)
    if(/猫|喂食器|feed.*cat/i.test(query)&&url==='smart-cat-feeder.html')score+=30
    if(/公众号|早报|rss|wechat draft/i.test(query)&&url.endsWith('ai-daily-digest.html'))score+=30
+   if(/成长知识库|提升自己|个人知识库|知识库搭建|obsidian|学习笔记|兴趣探索|personal knowledge/i.test(query)&&url==='ai-interest-exploration.html')score+=50
+   if(/制作一条龙|口播生产线|字幕和封面|口播制作|production studio|make subtitles/i.test(query)&&url==='short-video-production-studio.html')score+=55
+   if(/短视频工作台|获客工作台|短视频运营|客户交付|growth workbench/i.test(query)&&url==='ai-video-lead-workbench.html')score+=55
    return {url,info:t(zh,en),score}
   }).filter(x=>x.score>=2).sort((a,b)=>b.score-a.score)
   const hits=rank.filter(x=>x.score>=rank[0].score*.48).slice(0,3)
